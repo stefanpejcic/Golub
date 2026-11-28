@@ -96,6 +96,8 @@ func supportedLocale(tag string) string {
 		return "en"
 	case "ar":
 		return "ar"
+	case "sv":
+		return "sv"
 	case "sr":
 		if slices.Contains(parts[1:], "cyrl") {
 			return ""

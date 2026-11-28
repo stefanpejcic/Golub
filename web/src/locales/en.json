@@ -400,6 +400,7 @@
   "message.view_dark": "Dark view",
   "message.view_light": "Light view",
   "language.ar": "العربية",
+  "language.sv": "Svenska",
   "settings.section.pgp": "Encryption (PGP)",
   "pgp.intro": "Encrypt and sign mail with OpenPGP. Keys are used only in your browser; your private key is stored in your own mailbox, protected by your passphrase, and is never readable by the server.",
   "pgp.own": "Your keys",
