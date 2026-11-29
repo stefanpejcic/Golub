@@ -1365,6 +1365,7 @@ main:has(.notfound) {
 
 /* the closing call to the live demo, on every page above the footer */
 .b-end {
+  overflow: clip;
   padding-block: 6.5rem;
   background: #00384a;
   color: #ffffff;
@@ -1418,66 +1419,64 @@ main:has(.notfound) {
 .b-end :focus-visible {
   outline-color: #ffffff;
 }
-/* a small inbox in which a new message arrives */
-.b-inbox {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.75rem;
-  border: 1px solid rgb(255 255 255 / 0.15);
+/* screenshots of the app fanned out like a hand of cards beside the call; they spread a little on hover */
+.b-end-stack {
+  position: relative;
+  display: block;
+  aspect-ratio: 1440 / 1050;
+  margin-inline-end: calc(-1 * (100vw - 100%) / 4);
+}
+.b-end-stack img {
+  position: absolute;
+  inline-size: 78%;
+  border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: var(--radius-lg);
-  background: rgb(255 255 255 / 0.06);
-  font-size: 0.875rem;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.b-inbox-row {
-  display: grid;
-  grid-template-columns: 0.5rem 8.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius);
-  color: rgb(255 255 255 / 0.7);
+.b-end-stack .s1 {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  transform: rotate(7deg);
+  opacity: 0.85;
 }
-.b-inbox-row strong {
-  color: #ffffff;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.b-end-stack .s2 {
+  inset-block-start: 6%;
+  inset-inline-end: 6%;
+  transform: rotate(2deg);
 }
-.b-inbox-row span:nth-child(3) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.b-end-stack .s3 {
+  inset-block-start: 14%;
+  inset-inline-end: 12%;
+  transform: rotate(-3deg);
 }
-.b-inbox-row time {
-  font-size: 0.8rem;
+.b-end-stack .s4 {
+  inline-size: 20%;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  border-radius: 1.25rem;
+  transform: rotate(-8deg);
 }
-.b-inbox-dot {
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border-radius: 50%;
-  background: #7fd8ee;
+.b-end-stack:hover .s1 {
+  transform: rotate(10deg) translate(3%, -3%);
 }
-.b-inbox-row.new {
-  background: rgb(255 255 255 / 0.12);
-  animation: b-arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-timeline: view();
-  animation-range: entry 20% cover 40%;
+.b-end-stack:hover .s2 {
+  transform: rotate(4deg) translate(1%, -2%);
 }
-@keyframes b-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-0.75rem);
+.b-end-stack:hover .s3 {
+  transform: rotate(-4deg) translate(-1%, 1%);
+}
+.b-end-stack:hover .s4 {
+  transform: rotate(-12deg) translate(-6%, 2%);
+}
+@media (max-width: 900px) {
+  .b-end-stack {
+    margin-inline-end: 0;
   }
 }
-.b-inbox-caption {
-  margin: 0.4rem 0.75rem 0.1rem;
-  font: 0.75rem var(--mono);
-  color: rgb(255 255 255 / 0.55);
-}
 @media (prefers-reduced-motion: reduce) {
-  .b-inbox-row.new {
-    animation: none;
+  .b-end-stack img {
+    transition: none;
   }
 }
 @media (max-width: 900px) {
