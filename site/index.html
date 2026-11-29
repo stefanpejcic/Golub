@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Golub: self-hosted webmail in Go</title>
+    <meta name="description" content="Golub is a free, open-source webmail client for any IMAP and SMTP server. One 7 MB container, no PHP, no database, no tracking. A lightweight Roundcube alternative." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#00ADD8" />
+    <link rel="canonical" href="https://golubmail.com/" />
+    <link rel="icon" href="assets/golub-mark.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Golub: self-hosted webmail in Go" />
+    <meta property="og:description" content="Free, open-source webmail for any IMAP and SMTP server. One 7 MB container, no database, no tracking." />
+    <meta property="og:url" content="https://golubmail.com/" />
+    <meta property="og:image" content="https://golubmail.com/assets/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // apply the saved theme before first paint
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap nav">
+        <a class="brand" href="#top" aria-label="Golub home">
+          <img src="assets/golub-mascot.svg" alt="" width="36" height="36" />
+          <span>Golub</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#features">Features</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" id="theme" aria-label="Switch theme" title="Switch theme">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          </button>
+          <a class="btn btn-ghost gh" href="https://github.com/stefanpejcic/Golub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.3 18.3 4.6 18.3 4.6c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z" /></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Open source · GPL-3.0 · v<span data-version>0.3.1</span></p>
+            <h1>Webmail that fits in <span class="hl">7&nbsp;MB</span>.</h1>
+            <p class="lead">
+              Golub is a fast, self-hosted webmail client for any IMAP and SMTP server. One small container: no PHP, no database, no tracking. A lightweight alternative to Roundcube.
+            </p>
+            <div class="cta">
+              <a class="btn btn-primary" href="https://demo.golubmail.com/">Try the live demo</a>
+              <a class="btn btn-ghost" href="#install">Install in a minute</a>
+            </div>
+            <p class="cta-note">The demo runs entirely in your browser. Nothing is sent, no sign-up.</p>
+          </div>
+          <figure class="shot hero-shot">
+            <img id="hero-img" src="assets/screenshots/inbox-light.png" data-light="assets/screenshots/inbox-light.png" data-dark="assets/screenshots/inbox-dark.png" alt="Golub inbox with the folder list, message list and an open message" width="1440" height="900" fetchpriority="high" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="At a glance">
+        <div class="wrap stats-grid">
+          <div><strong>7.1&nbsp;MB</strong><span>container image</span></div>
+          <div><strong>4.6&nbsp;MB</strong><span>RAM at idle</span></div>
+          <div><strong>1</strong><span>IMAP connection per user</span></div>
+          <div><strong>0</strong><span>databases to run</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="wrap">
+          <h2>Everything people expect from their mail</h2>
+          <p class="section-lead">The everyday features of a full webmail suite, in a single Go binary that restarts in a blink.</p>
+          <div class="cards">
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+              </div>
+              <h3>Mail</h3>
+              <p>Three-pane layout with resizable columns, threads, server-side sorting and paging that stays fast on folders with tens of thousands of messages. Live updates through IMAP IDLE.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+              </div>
+              <h3>Search</h3>
+              <p>Search subjects and addresses, or the full text, in one folder or all of them. Filter by unread, flagged, attachments and dates.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13 7 4 4" /></svg>
+              </div>
+              <h3>Writing</h3>
+              <p>Rich or plain text, identities with signatures, canned responses, drafts with autosave, and address suggestions from contacts and groups.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+              </div>
+              <h3>OpenPGP</h3>
+              <p>Encrypt, sign and decrypt in the browser. Works with Thunderbird, Mailvelope and other PGP/MIME clients. Private keys stay passphrase protected.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6" /></svg>
+              </div>
+              <h3>Contacts</h3>
+              <p>An address book with groups, collected recipients, and vCard import and export. Stored in the user's own mailbox.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
+              </div>
+              <h3>Any screen</h3>
+              <p>A mobile layout with swipe gestures, light and dark themes, keyboard shortcuts, and right-to-left languages.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10 14 21 3M15 3h6v6" /><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" /></svg>
+              </div>
+              <h3>Single sign-on</h3>
+              <p>Control panels and apps log users straight into their mailbox with a signed, single-use token and a Dovecot master user.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M8 12h8M12 8v8" /></svg>
+              </div>
+              <h3>Your brand</h3>
+              <p>Set your own name, logo and accent colour with three environment variables. English, Serbian and Arabic built in.</p>
+            </article>
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+              </div>
+              <h3>Folders</h3>
+              <p>Create, rename, empty and subscribe, with unread counts, sizes and quota. Import <code>.eml</code> and <code>.mbox</code>, export any folder.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="screens" aria-labelledby="screens-title">
+        <div class="wrap">
+          <h2 id="screens-title">A closer look</h2>
+          <div class="gallery">
+            <figure class="shot"><img src="assets/screenshots/inbox-dark.png" alt="Golub in the dark theme" width="1440" height="900" loading="lazy" /><figcaption>Dark theme, HTML mail included</figcaption></figure>
+            <figure class="shot"><img src="assets/screenshots/compose.png" alt="Writing an email with contact and group suggestions" width="1440" height="900" loading="lazy" /><figcaption>Compose with suggestions</figcaption></figure>
+            <figure class="shot"><img src="assets/screenshots/contacts.png" alt="Address book with contact groups" width="1440" height="900" loading="lazy" /><figcaption>Contacts and groups</figcaption></figure>
+            <figure class="shot phones">
+              <img src="assets/screenshots/mobile-list.png" alt="Message list on a phone" width="1170" height="1992" loading="lazy" />
+              <img src="assets/screenshots/mobile-message.png" alt="Reading an email on a phone" width="1170" height="1992" loading="lazy" />
+              <figcaption>On the phone</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="privacy">
+        <div class="wrap split">
+          <div>
+            <h2>Private by design</h2>
+            <p class="section-lead">Webmail sees everything a person writes and reads. Golub keeps as little as possible and leaks nothing.</p>
+            <a class="btn btn-ghost" href="https://demo.golubmail.com/">See it in the demo</a>
+          </div>
+          <ul class="checks">
+            <li><strong>Nothing stored on the server.</strong> The session lives in an encrypted cookie; settings, contacts and signatures stay in the user's own mailbox.</li>
+            <li><strong>No tracking, no analytics, no third-party requests.</strong> Fonts, icons and scripts are served by Golub itself.</li>
+            <li><strong>Remote images blocked by default</strong> and loaded through a proxy when allowed, so senders never see the reader's IP address.</li>
+            <li><strong>Tracking pixels removed</strong>, and the message view says how many were blocked.</li>
+            <li><strong>HTML sanitized on the server</strong> and shown in a sandboxed frame with no scripts and a strict Content Security Policy.</li>
+            <li><strong>Read receipts never sent silently</strong>, and no <code>User-Agent</code> or <code>X-Mailer</code> in outgoing mail.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section alt" id="benchmarks">
+        <div class="wrap">
+          <h2>Small and fast, measured</h2>
+          <p class="section-lead">Four webmail clients reading the same mailbox on the same server, with their official images. Lower is better, except requests per second.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col"></th><th scope="col">Golub</th><th scope="col">Roundcube</th><th scope="col">SnappyMail</th><th scope="col">Afterlogic Lite</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Image download</th><td class="win">7.1 MB</td><td>281 MB</td><td>95.5 MB</td><td>392 MB</td></tr>
+                <tr><th scope="row">RAM at idle</th><td class="win">4.6 MB</td><td>47 MB</td><td>72 MB</td><td>478 MB</td></tr>
+                <tr><th scope="row">Peak RAM, 10 users</th><td class="win">17 MB</td><td>173 MB</td><td>95 MB</td><td>720 MB</td></tr>
+                <tr><th scope="row">Message list, 10 users</th><td class="win">502 req/s</td><td>49 req/s</td><td>44 req/s</td><td>15 req/s</td></tr>
+                <tr><th scope="row">Message list, 50,000 messages</th><td class="win">70 req/s</td><td>23 req/s</td><td>26 req/s</td><td>6 req/s</td></tr>
+                <tr><th scope="row">IMAP connections, 2,000 requests</th><td class="win">10</td><td>2,000</td><td>2,000</td><td>2,000</td></tr>
+                <tr><th scope="row">Open a message</th><td class="win">0.32 s</td><td>0.88 s</td><td>0.83 s</td><td>0.82 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">Golub 0.3.0, Roundcube 1.7.7, SnappyMail 3.1.4, Afterlogic WebMail Lite 9.8.7 (with the MySQL it needs), measured in November 2026. <a href="https://github.com/stefanpejcic/Golub#benchmarks">Method and scripts</a>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="wrap split">
+          <div>
+            <h2>Up and running in a minute</h2>
+            <p class="section-lead">Golub needs an IMAP and SMTP server, such as Dovecot and Postfix or docker-mailserver. Point it at yours and start the container.</p>
+            <ul class="plain">
+              <li>Images for <code>amd64</code> and <code>arm64</code>, signed with cosign, with an SBOM</li>
+              <li>Every setting is an environment variable, checked at startup</li>
+              <li>Updating is pulling a new image; there is nothing to migrate</li>
+            </ul>
+            <a class="btn btn-ghost" href="https://github.com/stefanpejcic/Golub/wiki">Read the docs</a>
+          </div>
+          <div class="code">
+            <div class="code-bar"><span>compose.yaml</span><button type="button" class="copy" data-copy="compose">Copy</button></div>
+            <pre id="compose"><code>services:
+  golub:
+    image: ghcr.io/stefanpejcic/golub:stable
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      GOLUB_IMAP_HOST: mail.example.com
+      GOLUB_IMAP_TLS: implicit
+      GOLUB_SMTP_TLS: implicit
+      GOLUB_SECRET_KEY: "..."  # openssl rand -base64 32</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="faq">
+        <div class="wrap narrow">
+          <h2>Questions</h2>
+          <details>
+            <summary>What is Golub?</summary>
+            <p>A self-hosted webmail client: a web app that lets people use their email account in the browser. It connects to an existing IMAP and SMTP mail server; it is not a mail server itself.</p>
+          </details>
+          <details>
+            <summary>Is Golub a Roundcube alternative?</summary>
+            <p>Yes. Golub covers the everyday Roundcube features (folders, search, threads, compose, contacts, identities, signatures, PGP) in a single Go binary instead of a PHP application with a database. Roundcube has a large plugin ecosystem and features Golub does not have yet, such as server-side filters (Sieve).</p>
+          </details>
+          <details>
+            <summary>Which mail servers does it work with?</summary>
+            <p>Any server that speaks IMAP and SMTP submission. It is built and tested against Dovecot and Postfix, including docker-mailserver. Single sign-on needs a Dovecot master user.</p>
+          </details>
+          <details>
+            <summary>Does it need a database?</summary>
+            <p>No. Sessions live in an encrypted cookie, and settings, contacts and signatures are stored in the user's own mailbox in hidden IMAP folders. Restart it whenever you like.</p>
+          </details>
+          <details>
+            <summary>Is the demo a real server?</summary>
+            <p>No. The demo is the real Golub interface, but its server is replaced by a small script in your browser with made-up mail. Nothing you write leaves your device, and <em>Reset demo</em> starts over.</p>
+          </details>
+          <details>
+            <summary>Does it work on phones?</summary>
+            <p>Yes. The interface adapts to small screens and supports swipe gestures. There is no separate app to install.</p>
+          </details>
+          <details>
+            <summary>Is Golub free?</summary>
+            <p>Yes. It is open source under GPL-3.0-or-later, with no paid edition and no telemetry.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap final-inner">
+          <img src="assets/golub-mascot.svg" alt="" width="72" height="72" />
+          <h2>Give your users mail they will like.</h2>
+          <div class="cta">
+            <a class="btn btn-primary" href="https://demo.golubmail.com/">Try the live demo</a>
+            <a class="btn btn-ghost" href="https://github.com/stefanpejcic/Golub">Star on GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot-inner">
+        <p>Golub is Serbian for <em>pigeon</em>, as in carrier pigeon. Free software under GPL-3.0-or-later.</p>
+        <nav aria-label="Footer">
+          <a href="https://github.com/stefanpejcic/Golub">Source</a>
+          <a href="https://github.com/stefanpejcic/Golub/wiki">Docs</a>
+          <a href="https://github.com/stefanpejcic/Golub/releases">Releases</a>
+          <a href="https://github.com/stefanpejcic/Golub/issues">Issues</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
