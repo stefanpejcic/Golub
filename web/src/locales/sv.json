@@ -456,5 +456,10 @@
   "pgp.no_server_attachments": "Bilagor från ett annat meddelande kan inte krypteras eller signeras. Bifoga filerna igen.",
   "errors.pgp.invalid_key": "Nyckeln kunde inte sparas.",
   "errors.compose.pgp_draft": "Krypterade meddelanden sparas inte som utkast.",
-  "errors.compose.pgp_attachments": "Bilagor från ett annat meddelande kan inte krypteras eller signeras."
+  "errors.compose.pgp_attachments": "Bilagor från ett annat meddelande kan inte krypteras eller signeras.",
+  "demo.badge": "Demo",
+  "demo.note": "Inget skickas. Dina ändringar stannar i den här webbläsaren.",
+  "demo.reset": "Återställ demon",
+  "demo.login_hint": "Det här är en demo: du kan logga in med vilken e-postadress och vilket lösenord som helst.",
+  "demo.unsupported": "Demon kräver en webbläsare med service workers över HTTPS. Öppna den i ett vanligt (inte privat) fönster i en aktuell version av Chrome, Firefox, Safari eller Edge."
 }
