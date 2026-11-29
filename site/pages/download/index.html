@@ -1,0 +1,122 @@
+<!--meta {"title":"Download","description":"Install Golub {{version}} with Docker: compose file, docker run, image tags, supported platforms, signature verification and building from source.","nav":"download"} -->
+<style>
+  /* code and tables on this page take the app's smaller corner radius */
+  .code,
+  .table-wrap {
+    border-radius: var(--radius);
+  }
+</style>
+      <header class="page-head waves">
+        <div class="wrap">
+          <h1>Download Golub</h1>
+          <p>Golub ships as a signed container image for <code>amd64</code> and <code>arm64</code>. The current release is <strong>{{version}}</strong>, published {{date}}.</p>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Docker Compose</h2>
+            <p class="intro">The recommended way to run Golub. Set the name of your mail server as it appears on its TLS certificate, and a secret key.</p>
+            <ul class="plain" style="margin-top: 1.25rem">
+              <li><strong>GOLUB_IMAP_TLS</strong> and <strong>GOLUB_SMTP_TLS</strong>: <code>implicit</code> for ports 993 and 465, <code>starttls</code> for 143 and 587.</li>
+              <li><strong>GOLUB_SECRET_KEY</strong> encrypts sessions. Create one with <code>openssl rand -base64 32</code>.</li>
+              <li>Put Golub behind your reverse proxy for HTTPS and set <code>GOLUB_TRUST_PROXY</code> to its address.</li>
+            </ul>
+            <p><a href="/docs/configuration/">Every configuration option →</a></p>
+          </div>
+          <div>
+            <div class="code">
+              <div class="code-bar"><span>compose.yaml</span><button class="btn" type="button" data-copy="compose">Copy</button></div>
+              <pre id="compose"><code>services:
+  golub:
+    image: ghcr.io/stefanpejcic/golub:stable
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      GOLUB_IMAP_HOST: mail.example.com
+      GOLUB_IMAP_TLS: implicit
+      GOLUB_SMTP_TLS: implicit
+      GOLUB_SECRET_KEY: "..."</code></pre>
+            </div>
+            <div class="code">
+              <div class="code-bar"><span>docker run</span><button class="btn" type="button" data-copy="run">Copy</button></div>
+              <pre id="run"><code>docker run -d --name golub -p 8080:8080 \
+  -e GOLUB_IMAP_HOST=mail.example.com \
+  -e GOLUB_IMAP_TLS=implicit -e GOLUB_SMTP_TLS=implicit \
+  -e GOLUB_SECRET_KEY="$(openssl rand -base64 32)" \
+  ghcr.io/stefanpejcic/golub:stable</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2>Image tags</h2>
+              <p>All images live at <code>ghcr.io/stefanpejcic/golub</code>. Pin an exact version in production.</p>
+            </div>
+            <a class="more" href="https://github.com/stefanpejcic/Golub/pkgs/container/golub">On GitHub Packages →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Tag</th><th scope="col">Points to</th><th scope="col">Use it for</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>{{version}}</code></th><td>Exactly this release</td><td>Production, with deliberate updates</td></tr>
+                <tr><th scope="row"><code>{{minor}}</code></th><td>The newest patch of a minor version</td><td>Getting fixes without new features</td></tr>
+                <tr><th scope="row"><code>stable</code></th><td>The newest release</td><td>Trying Golub, small setups</td></tr>
+                <tr><th scope="row"><code>beta</code></th><td>The newest beta or release candidate</td><td>Testing what is coming</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">Platforms: <code>linux/amd64</code> and <code>linux/arm64</code>. Image size about 7 MB to download. <code>GET /healthz</code> reports the running version.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Verify the image</h2>
+            <p class="intro">Every release is built on GitHub Actions, signed with keyless cosign, and carries an SBOM and build provenance. Check the signature before you run it:</p>
+          </div>
+          <div class="code">
+            <div class="code-bar"><span>cosign</span><button class="btn" type="button" data-copy="verify">Copy</button></div>
+            <pre id="verify"><code>cosign verify ghcr.io/stefanpejcic/golub:{{version}} \
+  --certificate-identity-regexp \
+    '^https://github.com/stefanpejcic/Golub/\.github/workflows/release\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap split even">
+          <div>
+            <h2>Build from source</h2>
+            <p class="intro">You need Go and Node.js. The web interface is built first, then embedded in the Go binary.</p>
+            <p class="note"><a href="https://github.com/stefanpejcic/Golub/releases">Source archives for every release →</a></p>
+          </div>
+          <div class="code">
+            <div class="code-bar"><span>shell</span><button class="btn" type="button" data-copy="src">Copy</button></div>
+            <pre id="src"><code>git clone https://github.com/stefanpejcic/Golub.git
+cd Golub/web && npm ci && npm run build && cd ..
+go build -o golub ./cmd/golub</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>Next steps</h2>
+          <div class="cards" style="margin-top: 1.5rem">
+            <a class="card" href="/docs/installation/"><h3>Installation guide</h3><p>Connecting to your mail server, HTTPS and reverse proxies, step by step.</p></a>
+            <a class="card" href="/docs/single-sign-on/"><h3>Single sign-on</h3><p>Log users in from a control panel without a second password.</p></a>
+            <a class="card" href="/docs/branding/"><h3>Branding</h3><p>Your own name, logo and accent colour.</p></a>
+            <a class="card" href="/docs/updating/"><h3>Updating</h3><p>Pull the new image and recreate the container. Nothing to migrate, ever.</p></a>
+          </div>
+          <p class="fine">There are no native mobile apps: Golub is made to work well in the phone's browser.</p>
+        </div>
+      </section>

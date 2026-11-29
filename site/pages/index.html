@@ -1,0 +1,784 @@
+<!--meta {"description":"Fast, private, open-source webmail for any IMAP and SMTP server. One 7 MB container, no database, no tracking. A lightweight Roundcube alternative.","nav":"home"} -->
+<style>
+  /* home: a software site in the figma.com / x.ai mould. One dark hero carrying the product, one light effect, quiet hover motion. */
+  .b-hero {
+    --ink: var(--color-text);
+    --ink-muted: var(--color-text-muted);
+    position: relative;
+    overflow: clip;
+    padding-block: 5.5rem 0;
+    background: var(--color-bg);
+    color: var(--ink);
+    isolation: isolate;
+    border-block-end: 1px solid var(--color-border);
+  }
+  /* soft wave lines behind the hero; in the dark theme they are turned into light lines on dark */
+  .b-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url(/images/hero-waves.png) center 12rem / 100% auto no-repeat;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme='system'] .b-hero::before {
+      filter: invert(1);
+      opacity: 0.6;
+    }
+  }
+  :root[data-theme='dark'] .b-hero::before {
+    filter: invert(1);
+    opacity: 0.6;
+  }
+  .b-hero h1 {
+    font-size: clamp(2.2rem, 4.25vw, 3.4rem);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    margin-block-end: 1.25rem;
+  }
+  .b-hero .lead {
+    color: var(--ink-muted);
+    font-size: 1.2rem;
+    max-inline-size: 46rem;
+  }
+  .b-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2rem;
+  }
+  .b-facts {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    text-align: end;
+  }
+  .b-image {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .b-image:hover {
+    text-decoration: underline;
+  }
+  .b-facts strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .b-stage {
+    margin-block-start: 3.5rem;
+    animation: b-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes b-rise {
+    from {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
+  }
+  .b-stage .slides {
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.08);
+  }
+  /* the screenshot and the tabs share one grid cell; the tabs stick to the bottom of the window until they rest 2.5rem above the screenshot's foot */
+  .b-stage {
+    display: grid;
+    margin-block-end: 0;
+  }
+  .b-stage > * {
+    grid-area: 1 / 1;
+  }
+  .b-stage .slider-bar {
+    position: sticky;
+    inset-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    align-self: end;
+    justify-content: center;
+    margin: 0 0 2.5rem;
+    pointer-events: none;
+  }
+  .b-stage .slider-tabs {
+    pointer-events: auto;
+  }
+  .b-stage {
+    position: relative;
+  }
+  .b-stage .slider-tabs {
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: rgb(13 13 13 / 0.72);
+    backdrop-filter: blur(10px);
+  }
+  .b-stage .slider-tabs button {
+    color: rgb(255 255 255 / 0.8);
+    border-radius: 999px;
+  }
+  .b-stage .slider-tabs button:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .b-stage .slider-tabs button[aria-selected='true'] {
+    color: #0d0d0d;
+    background: #ffffff;
+  }
+  .b-stage .slider-arrows {
+    display: none;
+  }
+  /* the mascot walks out from behind the screenshot into the middle of the empty margin on its right.
+     The lane is that margin; it clips the mascot, so it seems to step out from behind the picture. */
+  .b-stage .slider-bar {
+    position: sticky;
+  }
+  .b-lane {
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block-end: -1rem;
+    inline-size: calc((100vw - 100%) / 2);
+    block-size: 8rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .b-mascot {
+    position: absolute;
+    inset-block-end: 0.5rem;
+    inset-inline-start: calc(50% - 3rem);
+    inline-size: 6rem;
+    block-size: 6rem;
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.2));
+    pointer-events: auto;
+    cursor: pointer;
+    animation:
+      b-walk 2.2s cubic-bezier(0.3, 0.6, 0.4, 1) 0.8s both,
+      b-step 0.275s ease-in-out 0.8s 8 alternate;
+  }
+  @keyframes b-walk {
+    from {
+      inset-inline-start: -6.5rem;
+    }
+  }
+  /* the eye blinks twice every three seconds, from the first steps on, also while it peeks */
+  .b-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: b-blink 3s ease-in-out 1s infinite;
+  }
+  @keyframes b-blink {
+    0%, 6%, 10%, 12%, 16%, 100% {
+      transform: scaleY(1);
+    }
+    8%, 14% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes b-step {
+    from {
+      transform: translateY(0) rotate(-3deg);
+    }
+    to {
+      transform: translateY(-5px) rotate(3deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-mascot,
+    .b-eye {
+      animation: none;
+    }
+  }
+  /* below this width the margin beside the screenshot is too narrow for it */
+  @media (max-width: 1399px) {
+    .b-lane {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-stage {
+      animation: none;
+    }
+  }
+
+  .b-section {
+    padding-block: 6rem;
+  }
+  .b-section h2 {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    letter-spacing: -0.035em;
+    max-inline-size: 22ch;
+  }
+  .b-sub {
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    max-inline-size: 38rem;
+    margin-block-end: 3rem;
+  }
+
+  .b-stats {
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-border);
+  }
+  .b-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .b-stats-grid div {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1.75rem 0.75rem;
+    text-align: center;
+  }
+  .b-stats-grid div + div {
+    border-inline-start: 1px solid var(--color-border);
+  }
+  .b-stats strong {
+    font-size: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .b-stats span {
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+  }
+  @media (max-width: 640px) {
+    .b-stats-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .b-stats-grid div:nth-child(3) {
+      border-inline-start: 0;
+    }
+    .b-stats-grid div:nth-child(n + 3) {
+      border-block-start: 1px solid var(--color-border);
+    }
+  }
+  .b-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .b-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .b-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .b-card h3 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .b-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+  .b-ui {
+    display: grid;
+    gap: 0.5rem;
+    min-block-size: 9.5rem;
+    align-content: center;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: 0.85rem;
+  }
+  .b-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--color-notice-border);
+    border-radius: var(--radius);
+    background: var(--color-notice);
+  }
+  .b-notice .btn {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+  }
+  .b-muted {
+    color: var(--color-text-muted);
+  }
+  .b-chips,
+  .b-attach {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .b-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-input-border);
+  }
+  .b-chip.on {
+    color: var(--color-primary-text);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  .b-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius);
+    background: var(--color-input-bg);
+  }
+  .b-sig {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-success) 12%, transparent);
+    color: var(--color-success);
+    font-weight: 500;
+  }
+  .b-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .b-row > span:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .b-row .dot {
+    margin: 0;
+  }
+  .b-toast {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius);
+    color: var(--color-primary-text);
+    background: var(--color-primary);
+    box-shadow: var(--shadow);
+  }
+  .b-indent {
+    padding-inline-start: 1rem;
+    font-size: 0.8rem;
+  }
+  .b-pop {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow);
+  }
+  .b-pop .icon {
+    color: var(--color-text-muted);
+  }
+  .b-themes {
+    display: inline-flex;
+    justify-self: start;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--color-hover);
+  }
+  .b-themes span {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    color: var(--color-text-muted);
+  }
+  .b-themes .on {
+    color: var(--color-text);
+    background: var(--color-bg);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .b-swatches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .b-sw {
+    padding: 0.6rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    border: 1px solid var(--color-border);
+  }
+  .b-sw.light {
+    background: #ffffff;
+    color: #0d0d0d;
+  }
+  .b-sw.dark {
+    background: #171717;
+    color: #ececec;
+  }
+  .b-mono {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .b-logo {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 0.4rem;
+    background: #7c3aed;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .b-swatch {
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    background: #7c3aed;
+  }
+  .b-brand-btn {
+    justify-self: start;
+    color: #ffffff;
+    background: #7c3aed;
+    border-color: #7c3aed;
+  }
+  .b-swipe {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--color-success);
+  }
+  .b-swipe-action {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.8rem;
+    display: flex;
+    align-items: center;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .b-swipe-row {
+    position: relative;
+    display: grid;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    animation: b-swipe 3.2s ease-in-out infinite;
+  }
+  @keyframes b-swipe {
+    0%, 20% {
+      transform: translateX(0);
+    }
+    50%, 75% {
+      transform: translateX(5.5rem);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b-swipe-row {
+      animation: none;
+    }
+  }
+  .b-split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: center;
+  }
+  /* the claim stays in view while the four charts scroll past it */
+  .b-bench {
+    align-items: start;
+  }
+  .b-bench-text {
+    position: sticky;
+    inset-block-start: 6rem;
+  }
+  .b-bench .bars {
+    gap: 3rem;
+  }
+  .b-big {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 650;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    margin: 0 0 0.5rem;
+  }
+  .b-end {
+    padding-block: 6rem;
+    background: var(--color-surface);
+    border-block-start: 1px solid var(--color-border);
+  }
+  .b-end-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+  }
+  .b-end h2 {
+    margin: 0;
+  }
+  @media (max-width: 640px) {
+    .b-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 900px) {
+    .b-bench-text {
+      position: static;
+    }
+    .b-top,
+    .b-split,
+    .b-end-inner {
+      grid-template-columns: 1fr;
+    }
+    .b-facts {
+      text-align: start;
+    }
+    .b-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+      <section class="b-hero">
+        <div class="wrap">
+          <h1>Fast, private webmail for your own mail server.</h1>
+          <div class="b-top">
+            <div>
+              <p class="lead">Golub is an open-source webmail client that runs next to Dovecot, Postfix or any IMAP and SMTP server. One small container, no PHP, no database, and nothing that tracks your users.</p>
+              <div class="actions">
+                <a class="btn btn-primary btn-lg" href="https://demo.golubmail.com/" target="_blank" rel="noopener">Try the live demo<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7 9" /><path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" /></svg></a>
+                <a class="btn btn-lg" href="/download/">Install Golub</a>
+              </div>
+            </div>
+            <div class="b-facts">
+              <span><strong>Golub {{version}}</strong>, {{date}}</span>
+              <span>Free software, GPL-3.0</span>
+              <a class="b-image" href="https://github.com/stefanpejcic/Golub/pkgs/container/golub"><img src="/logos/docker.svg" alt="" width="18" height="18" />Docker image</a>
+            </div>
+          </div>
+          <div class="b-stage slider" data-slider aria-roledescription="carousel" aria-label="Golub screenshots">
+            <div class="frame slides">
+              <img src="/screens/inbox-dark.jpg" alt="The mailbox in the dark theme" width="1440" height="900" fetchpriority="high" data-slide="0" />
+              <img src="/screens/inbox-light.jpg" alt="The mailbox in the light theme" width="1440" height="900" loading="lazy" data-slide="1" hidden />
+              <img src="/screens/threads.jpg" alt="A conversation grouped as a thread" width="1440" height="900" loading="lazy" data-slide="2" hidden />
+              <img src="/screens/compose.jpg" alt="Writing a message with a contact group suggested" width="1440" height="900" loading="lazy" data-slide="3" hidden />
+              <img src="/screens/search.jpg" alt="Search results with the filter panel open" width="1440" height="900" loading="lazy" data-slide="4" hidden />
+            </div>
+            <div class="slider-bar">
+              <div class="slider-tabs" role="tablist" aria-label="Choose a screenshot">
+                <button type="button" role="tab" aria-selected="true" data-go="0">Dark</button>
+                <button type="button" role="tab" aria-selected="false" data-go="1">Light</button>
+                <button type="button" role="tab" aria-selected="false" data-go="2">Threads</button>
+                <button type="button" role="tab" aria-selected="false" data-go="3">Compose</button>
+                <button type="button" role="tab" aria-selected="false" data-go="4">Search</button>
+              </div>
+              <div class="slider-arrows"><button type="button" data-step="-1" aria-label="Previous"></button><button type="button" data-step="1" aria-label="Next"></button></div>
+              <span class="b-lane" aria-hidden="true"><svg class="b-mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="96" height="96">
+  <g stroke="#00ADD8" stroke-width="5" stroke-linecap="round">
+    <path d="M4 62h16M10 74h14M4 86h18"/>
+  </g>
+  <path d="M36 82 16 72l4 24Z" fill="#007D9C" stroke="#007D9C" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 84c0-22 18-36 40-36 10 0 16-4 18-12 8-12 30-10 32 6 1 8-3 14-8 18 6 6 8 14 8 22 0 22-20 34-46 34-26 0-44-12-44-32Z" fill="#00ADD8"/>
+  <path d="M78 58c10 8 26 6 34-4" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round"/>
+  <path d="M80 67c10 6 24 4 32-6" fill="none" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 78c16-10 40-8 52 6-8 14-34 18-50 10-8-4-8-12-2-16Z" fill="#007D9C"/>
+  <path d="M46 90l10 2M50 96l8 1" stroke="#00ADD8" stroke-width="3" stroke-linecap="round"/>
+  <g class="b-eye"><circle cx="102" cy="38" r="7.5" fill="#fff"/><circle cx="103.5" cy="38.5" r="4" fill="#0b1220"/><circle cx="105" cy="37" r="1.3" fill="#fff"/></g>
+  <ellipse cx="113" cy="40" rx="3.2" ry="2.4" fill="#fff"/>
+  <path d="M115 42.5l9 3.5-9 2.5Z" fill="#334155" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <g transform="rotate(-10 102 96)">
+    <rect x="89" y="87" width="26" height="18" rx="2.5" fill="#fff" stroke="#0b1220" stroke-width="2.5"/>
+    <path d="M90.5 89 102 97l11.5-8" fill="none" stroke="#0b1220" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <path d="M62 116v6M76 116v6M58 122h8M72 122h8" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+</svg></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="b-stats" aria-label="At a glance">
+        <div class="wrap b-stats-grid">
+          <div><strong>7.1 MB</strong><span>container image</span></div>
+          <div><strong>4.6 MB</strong><span>memory at idle</span></div>
+          <div><strong>1</strong><span>IMAP connection per user</span></div>
+          <div><strong>0.32 s</strong><span>to open a message</span></div>
+        </div>
+      </section>
+      </div>
+
+      <section class="b-section">
+        <div class="wrap">
+          <h2>Everything your users expect from their mailbox.</h2>
+          <p class="b-sub">Threads, search, encryption and contacts in the browser. Settings, contacts and signatures are saved in the user's own mailbox, so the server keeps nothing.</p>
+          <div class="b-cards">
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-row"><strong>Inbox</strong><span></span><span class="b-muted">1–50 of 50,000</span></div>
+                <div class="b-row"><span class="dot"></span><span>Priya Natarajan · Q3 report draft</span><span class="b-muted">10:32</span></div>
+                <div class="b-row"><span></span><span>Sam Okafor · Design review moved</span><span class="b-muted">09:14</span></div>
+                <div class="b-row"><span></span><span class="b-muted">Opened in 0.22 s</span><span></span></div>
+              </div>
+              <h3>Fast on any folder</h3>
+              <p>Sorting and paging run on the mail server, so a folder of 50,000 messages opens in a fraction of a second.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-search"><svg class="icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" /><path d="m13.5 13.5-3.3-3.3" /></svg>invoice</div>
+                <div class="b-chips"><span class="b-chip on">All folders</span><span class="b-chip on">Attachments</span><span class="b-chip">Unread</span><span class="b-chip">Since May</span></div>
+              </div>
+              <h3>Search that finds it</h3>
+              <p>Subjects, addresses or the full text, in one folder or all of them, narrowed by date, flags and attachments.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-row"><span class="dot"></span><strong>Weekend hiking trip</strong><span class="count">3</span></div>
+                <div class="b-row b-indent"><span></span><span>Maya Chen: What a day! Here is the photo…</span><span class="b-muted">3 h</span></div>
+                <div class="b-row b-indent"><span></span><span>Jordan Blake: Yes to the stove.</span><span class="b-muted">Fri</span></div>
+              </div>
+              <h3>Threads</h3>
+              <p>Replies grouped under the first message, opened with one click, or a plain list for those who prefer it.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-notice"><span>3 images blocked</span><span class="btn">Show images</span></div>
+                <div class="b-muted">2 tracking pixels removed</div>
+              </div>
+              <h3>Private by default</h3>
+              <p>Remote images wait for permission and load through a proxy, so senders never see the reader's IP address.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-sig"><svg class="icon" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>Signed by Maya, signature valid</div>
+                <div class="b-row"><span class="dot"></span><span>Encrypted to 2 recipients</span><span class="b-muted">PGP/MIME</span></div>
+              </div>
+              <h3>OpenPGP built in</h3>
+              <p>Encrypt, sign and decrypt in the browser. Works with Thunderbird, Mailvelope and other PGP/MIME clients.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-search"><span class="b-chip">jordan@example.org</span>hik</div>
+                <div class="b-pop">
+                  <div class="b-row"><svg class="icon" viewBox="0 0 16 16"><circle cx="6" cy="6" r="2.5" /><circle cx="11" cy="7" r="2" /><path d="M2 13c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5M10 9.6c2 0 4 1.1 4 3.4" /></svg><strong>Hiking</strong><span class="b-muted">2 people</span></div>
+                </div>
+              </div>
+              <h3>Contacts and groups</h3>
+              <p>Addresses suggested from contacts, groups and people you wrote to. vCard import and export.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-attach"><span class="b-chip"><svg class="icon" viewBox="0 0 16 16"><path d="m13.5 7.5-5.3 5.3a3.2 3.2 0 0 1-4.5-4.5l5.6-5.6a2.1 2.1 0 0 1 3 3L6.7 11.3a1 1 0 0 1-1.5-1.5l5-5" /></svg>q3-report.pdf <span class="b-muted">840 B</span></span><span class="b-chip"><svg class="icon" viewBox="0 0 16 16"><path d="m13.5 7.5-5.3 5.3a3.2 3.2 0 0 1-4.5-4.5l5.6-5.6a2.1 2.1 0 0 1 3 3L6.7 11.3a1 1 0 0 1-1.5-1.5l5-5" /></svg>lake.png <span class="b-muted">2.4 kB</span></span></div>
+              </div>
+              <h3>Attachments in place</h3>
+              <p>Preview images, PDF and text without leaving the message, or download anything with one click.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-toast"><span>Moved to Archive</span><strong>Undo</strong></div>
+                <div class="b-muted">Drag to a folder, select many, swipe on touch</div>
+              </div>
+              <h3>Undo every move</h3>
+              <p>Moves and deletes can be taken back. Drag and drop, multi-select and keyboard shortcuts for the busy inbox.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-swipe"><span class="b-swipe-action">Archive</span><div class="b-swipe-row"><strong>Parcelwise</strong><span class="b-muted">Your package is on the way</span></div></div>
+                <div class="b-muted">Swipe a message to archive or delete it</div>
+              </div>
+              <h3>Made for phones</h3>
+              <p>A real mobile layout with swipe gestures and a folder drawer. No app to install.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-themes"><span>System</span><span class="on">Light</span><span>Dark</span></div>
+                <div class="b-swatches"><span class="b-sw light">Aa</span><span class="b-sw dark">Aa</span></div>
+              </div>
+              <h3>Light and dark</h3>
+              <p>Follows the system or a choice of its own. HTML mail turns dark too, with pictures kept as they are.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-search b-mono">/sso?token=YWxleEBnb2x1Yi5leGFtcGxl…</div>
+                <div class="b-sig"><svg class="icon" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>Signed in as alex@golub.example</div>
+              </div>
+              <h3>Single sign-on</h3>
+              <p>Control panels log users straight into their mailbox with a signed, single-use token.</p>
+            </article>
+            <article class="b-card">
+              <div class="b-ui" aria-hidden="true">
+                <div class="b-row"><span class="b-logo">A</span><strong>Acme Mail</strong><span class="b-swatch"></span></div>
+                <span class="btn b-brand-btn">Compose</span>
+              </div>
+              <h3>Your brand</h3>
+              <p>Your own name, logo and accent colour from three environment variables. Text colour on buttons is picked for contrast.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="b-section" style="padding-top: 0">
+        <div class="wrap b-split b-bench">
+          <div class="b-bench-text">
+            <p class="b-big">10&times;</p>
+            <h2>A tenth of the memory Roundcube needs, and one IMAP connection per user.</h2>
+            <p class="b-sub" style="margin: 0">Golub keeps each user's connection open and reuses it. The mail server sees 10 connections where the others open 2,000.</p>
+          </div>
+          <div class="bars" style="grid-template-columns: 1fr">
+            <figure>
+              <figcaption>Memory at idle <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 1%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>4.6 MB</b></li>
+                <li style="--v: 9.8%"><span class="app"><img src="/logos/roundcube.png" alt="" width="20" height="20" />Roundcube</span><span class="bar"></span><b>47 MB</b></li>
+                <li style="--v: 15.1%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>72 MB</b></li>
+                <li style="--v: 100%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic Lite</span><span class="bar"></span><b>478 MB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Inbox loads per second, 10 users at once <span>bigger is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 100%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>502 req/s</b></li>
+                <li style="--v: 9.8%"><span class="app"><img src="/logos/roundcube.png" alt="" width="20" height="20" />Roundcube</span><span class="bar"></span><b>49 req/s</b></li>
+                <li style="--v: 8.8%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>44 req/s</b></li>
+                <li style="--v: 3%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic Lite</span><span class="bar"></span><b>15 req/s</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Size on disk, unpacked <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 1.4%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>17.7 MB</b></li>
+                <li style="--v: 61.2%"><span class="app"><img src="/logos/roundcube.png" alt="" width="20" height="20" />Roundcube</span><span class="bar"></span><b>795 MB</b></li>
+                <li style="--v: 19.4%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>252 MB</b></li>
+                <li style="--v: 100%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic Lite</span><span class="bar"></span><b>1.3 GB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>IMAP connections for 2,000 requests <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 0.5%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>10</b></li>
+                <li style="--v: 100%"><span class="app"><img src="/logos/roundcube.png" alt="" width="20" height="20" />Roundcube</span><span class="bar"></span><b>2,000</b></li>
+                <li style="--v: 100%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>2,000</b></li>
+                <li style="--v: 100%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic Lite</span><span class="bar"></span><b>2,000</b></li>
+              </ul>
+            </figure>
+            <p class="fine">Same mailbox, same server, official images, November 2026. Afterlogic includes the MySQL it needs. <a href="https://github.com/stefanpejcic/Golub#benchmarks">Method</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="b-end">
+        <div class="wrap b-end-inner">
+          <h2>See it with your own eyes before you install anything.</h2>
+          <a class="btn btn-primary btn-lg" href="https://demo.golubmail.com/" target="_blank" rel="noopener">Open the live demo</a>
+        </div>
+      </section>

@@ -1,0 +1,49 @@
+<!--meta {"title":"Contribute","description":"Help make Golub better: report bugs, write code, translate the interface into your language or improve the documentation.","nav":"contribute"} -->
+      <header class="page-head waves">
+        <div class="wrap">
+          <h1>Contribute</h1>
+          <p>Golub is built in the open. Bug reports, code, translations and documentation are all welcome.</p>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="wrap with-toc">
+          <nav class="toc" aria-label="On this page">
+            <a href="#bugs">Report bugs</a>
+            <a href="#code">Write code</a>
+            <a href="#translate">Translate</a>
+            <a href="#docs">Improve the docs</a>
+            <a href="#share">Spread the word</a>
+          </nav>
+          <div class="prose">
+            <h2 id="bugs">Report bugs</h2>
+            <p>Found something that does not work? <a href="https://github.com/stefanpejcic/Golub/issues/new">Open an issue</a> with the Golub version, your mail server, the steps to reproduce it and what you expected. A message that renders wrong is most useful as an <code>.eml</code> file with private details removed.</p>
+
+            <h2 id="code">Write code</h2>
+            <p>Golub is Go on the server and Svelte in the browser. The rules are short: small focused changes, a test first, and no state on the server.</p>
+            <div class="code">
+              <div class="code-bar"><span>development</span><button class="btn" type="button" data-copy="dev">Copy</button></div>
+              <pre id="dev"><code>cd web && npm ci && npm run build && cd ..
+go test -race ./...
+go run ./cmd/golub</code></pre>
+            </div>
+            <ul>
+              <li>Fork the <a href="https://github.com/stefanpejcic/Golub">repository</a> and send a pull request against <code>main</code>.</li>
+              <li>Commit messages follow the conventional style, like <code>fix(mime): handle a missing boundary</code>.</li>
+              <li>Every user-visible text goes through the translations and every colour through a theme token.</li>
+              <li>End-to-end tests run Playwright against docker-mailserver; see <a href="https://github.com/stefanpejcic/Golub/tree/main/e2e"><code>e2e/</code></a>.</li>
+            </ul>
+
+            <h2 id="translate">Translate</h2>
+            <p>Each language is one JSON file in <a href="https://github.com/stefanpejcic/Golub/tree/main/web/src/locales"><code>web/src/locales</code></a>, with English as the source. Fixing a translation is a one-file pull request; adding a language takes a few more lines, described in the <a href="/docs/languages/">translation guide</a>.</p>
+            {{language-table}}
+            <p class="fine">Run <code>node scripts/check-locales.mjs</code> in <code>web/</code> to find missing keys and plural forms. The Arabic translation was made without a native speaker, so corrections are especially welcome.</p>
+
+            <h2 id="docs">Improve the docs</h2>
+            <p>The <a href="/docs/">documentation</a> explains installation, configuration and every page of the interface. If a page was unclear or wrong for you, open an issue or suggest the fix.</p>
+
+            <h2 id="share">Spread the word</h2>
+            <p>Star the project on <a href="https://github.com/stefanpejcic/Golub">GitHub</a>, tell your hosting provider about it, or write about how you run it. It helps other people find Golub.</p>
+          </div>
+        </div>
+      </div>

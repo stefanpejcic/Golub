@@ -1,0 +1,73 @@
+<!--meta {"title":"Support","description":"Where to find help with Golub: documentation, the live demo, bug reports, questions and security reports.","nav":"support"} -->
+      <header class="page-head waves">
+        <div class="wrap">
+          <h1>Support</h1>
+          <p>Golub is a community project. Start with the documentation; if something is broken or missing, tell us on GitHub.</p>
+        </div>
+      </header>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>Documentation</h2>
+          <p class="intro">The <a href="/docs/">documentation</a> covers installation, every setting and every page of the interface, with screenshots.</p>
+          <div class="cards" style="margin-top: 1.5rem">
+            <a class="card" href="/docs/installation/"><h3>Installation</h3><p>Docker, your mail server, HTTPS and reverse proxies.</p></a>
+            <a class="card" href="/docs/configuration/"><h3>Configuration</h3><p>Every environment variable, with defaults and examples.</p></a>
+            <a class="card" href="/docs/single-sign-on/"><h3>Single sign-on</h3><p>Log users in from a control panel.</p></a>
+            <a class="card" href="/docs/updating/"><h3>Updating</h3><p>Pull the new image, recreate the container, roll back if needed.</p></a>
+            <a class="card" href="/docs/troubleshooting/"><h3>Troubleshooting</h3><p>Common errors and how to read the logs.</p></a>
+            <a class="card" href="/docs/using-golub/"><h3>Using Golub</h3><p>The mailbox, search, threads, writing mail, contacts and mobile.</p></a>
+            <a class="card" href="/docs/pgp/"><h3>Encryption</h3><p>Keys, encrypted and signed mail.</p></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <h2>Get in touch</h2>
+          <div class="cards" style="margin-top: 1.5rem">
+            <a class="card" href="https://github.com/stefanpejcic/Golub/issues/new">
+              <h3><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.5M8 11h.01" /></svg>Report a bug</h3>
+              <p>Open an issue with your Golub version from <code>/healthz</code>, what you did and what happened. Leave out passwords and private mail.</p>
+            </a>
+            <a class="card" href="https://github.com/stefanpejcic/Golub/issues">
+              <h3><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" /></svg>Questions and ideas</h3>
+              <p>Search the existing issues first; ask or propose a feature in a new one.</p>
+            </a>
+            <a class="card" href="https://github.com/stefanpejcic/Golub/security">
+              <h3><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 13 3.5v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z" /></svg>Security issues</h3>
+              <p>Please report vulnerabilities privately through GitHub's security tab, not in a public issue.</p>
+            </a>
+            <a class="card" href="https://demo.golubmail.com/" target="_blank" rel="noopener">
+              <h3><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11v7h-11z" /><path d="m2.5 4.5 5.5 4 5.5-4" /></svg>Try it first</h3>
+              <p>The live demo shows how something works without installing anything.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap narrow">
+          <h2>Common questions</h2>
+          <details>
+            <summary>Golub cannot connect to my mail server</summary>
+            <p>Use the host name on the server's TLS certificate in <code>GOLUB_IMAP_HOST</code>, and match <code>GOLUB_IMAP_TLS</code> to the port: <code>implicit</code> for 993, <code>starttls</code> for 143. Mail servers with a private certificate need <code>GOLUB_TLS_CA</code>. Unencrypted connections are only allowed to private addresses.</p>
+          </details>
+          <details>
+            <summary>Golub stops at startup with an error</summary>
+            <p>Every setting is checked when Golub starts, and a wrong value stops it with a message that names the variable. Fix that variable and start it again.</p>
+          </details>
+          <details>
+            <summary>Users are logged out after a restart</summary>
+            <p>Sessions are encrypted with <code>GOLUB_SECRET_KEY</code>. Keep the same key across restarts and updates, or every session becomes invalid.</p>
+          </details>
+          <details>
+            <summary>Is there a mobile app?</summary>
+            <p>No. Golub adapts to phones and tablets in the browser, with swipe gestures and a touch-friendly layout.</p>
+          </details>
+          <details>
+            <summary>Is there paid support?</summary>
+            <p>Golub has no paid edition. Help comes from the documentation and from the community on GitHub.</p>
+          </details>
+        </div>
+      </section>
