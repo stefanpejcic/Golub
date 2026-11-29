@@ -119,6 +119,7 @@ const vars = {
   minor: latest.version.split('.').slice(0, 2).join('.'),
   date: date(latest.date),
   'iso-date': latest.date,
+  stars: starCount === null ? 'GitHub' : `★ ${starCount.toLocaleString('en-US')}`,
   'stars-badge': starCount === null ? '' : `<span class="stars">${starCount.toLocaleString('en-US')}</span>`,
   'stars-label': starCount === null ? '' : `, ${starCount.toLocaleString('en-US')} stars`,
   year: String(new Date().getUTCFullYear()),

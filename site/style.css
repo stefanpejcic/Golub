@@ -572,13 +572,13 @@ code {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
-.b-stats-grid div {
+.b-stats-grid > * {
   display: grid;
   gap: 0.15rem;
   padding: 1.75rem 0.75rem;
   text-align: center;
 }
-.b-stats-grid div + div {
+.b-stats-grid > * + * {
   border-inline-start: 1px solid var(--color-border);
 }
 .b-stats strong {
@@ -595,12 +595,33 @@ code {
   .b-stats-grid {
     grid-template-columns: 1fr 1fr;
   }
-  .b-stats-grid div:nth-child(3) {
+  .b-stats-grid > :nth-child(3) {
     border-inline-start: 0;
   }
-  .b-stats-grid div:nth-child(n + 3) {
+  .b-stats-grid > :nth-child(n + 3) {
     border-block-start: 1px solid var(--color-border);
   }
+}
+
+/* figures that link somewhere get the hover grey of the app's rows */
+a.b-stat {
+  color: var(--color-text);
+  transition: background-color 0.15s ease;
+}
+a.b-stat:hover {
+  background: var(--color-hover);
+  text-decoration: none;
+}
+.b-stat strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.b-stat strong img,
+.b-stat strong svg {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
 }
 
 /* figures */
@@ -1366,7 +1387,7 @@ main:has(.notfound) {
 /* the closing call to the live demo, on every page above the footer */
 .b-end {
   overflow: clip;
-  padding-block: 6.5rem;
+  padding-block: 3.5rem;
   background: #00384a;
   color: #ffffff;
 }
