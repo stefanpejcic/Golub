@@ -128,6 +128,8 @@ const vars = {
   'language-table': languageTable(langs),
   'news-latest': newsList(rel, 3),
   'news-all': rel.map((r, i) => releaseHtml(r, 12, i === 0)).join('\n'),
+  // the license page shows the LICENSE file itself, so the two can never differ
+  'license-text': readFileSync(join(here, '..', 'LICENSE'), 'utf8').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
 };
 const fill = (s) => s.replace(/\{\{([a-z-]+)\}\}/g, (m, k) => vars[k] ?? m);
 
@@ -346,6 +348,22 @@ for (const file of pages(join(here, 'pages')).filter((f) => drafts || !f.startsW
 const sidebarOrder = [...readFileSync(join(docsDir, '_Sidebar.md'), 'utf8').matchAll(/\]\(([^)#]+)\)/g)].map((m) => m[1]);
 const allDocs = docPages().sort((a, b) => sidebarOrder.indexOf(a.name) - sidebarOrder.indexOf(b.name));
 const docUrl = (d) => `/docs/${d.slug ? d.slug + '/' : ''}`;
+// the bold headings of the sidebar group the pages: Administrators, Users, Contributors
+const docGroup = {};
+{
+  let group = '';
+  for (const line of readFileSync(join(docsDir, '_Sidebar.md'), 'utf8').split('\n')) {
+    const heading = /^\*\*([^[*]+)\*\*$/.exec(line.trim());
+    if (heading) group = heading[1];
+    const link = /\]\(([^)#]+)\)/.exec(line);
+    if (link && group) docGroup[link[1]] = group;
+  }
+}
+const sep = '<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5-4.5 4.5" /></svg>';
+const crumbs = (d) =>
+  `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${sep}${
+    d.slug ? `<a href="/docs/">Documentation</a>${sep}${docGroup[d.name] ? `<span>${esc(docGroup[d.name])}</span>${sep}` : ''}<span aria-current="page">${esc(d.title)}</span>` : '<span aria-current="page">Documentation</span>'
+  }</nav>`;
 const searchIndex = [];
 const arrow = (dir) =>
   `<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="${dir === 'prev' ? 'm10 3.5-4.5 4.5 4.5 4.5' : 'm6 3.5 4.5 4.5-4.5 4.5'}" /></svg>`;
@@ -369,6 +387,7 @@ for (const [i, d] of allDocs.entries()) {
   const content = `      <header class="page-head waves">
         <div class="wrap">
           <h1>${esc(d.title)}</h1>
+          ${crumbs(d)}
         </div>
       </header>
       <div class="section">
