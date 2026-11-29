@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - site/**
+      # a release commit bumps VERSION, which brings the news page up to date
+      - VERSION
       - assets/**
       - web/**
       - .github/workflows/pages.yml
@@ -24,11 +26,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp -r site/. _site/
-          cp -r assets _site/assets
+        with:
+          # the news page is built from the release tags and their commits
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # the site uses the app's font and theme tokens
+      - run: npm ci
+        working-directory: web
+      - run: node site/build.mjs _site
+        env:
+          # read the star count for the header without the anonymous rate limit
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
