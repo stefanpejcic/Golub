@@ -129,7 +129,7 @@
   .b-stage .slider-arrows {
     display: none;
   }
-  /* the mascot walks out from behind the screenshot into the middle of the empty margin on its right.
+  /* the mascot peeks out from behind the screenshot and walks into the middle of the empty margin when clicked.
      The lane is that margin; it clips the mascot, so it seems to step out from behind the picture. */
   .b-stage .slider-bar {
     position: sticky;
@@ -146,15 +146,16 @@
   .b-mascot {
     position: absolute;
     inset-block-end: 0.5rem;
-    inset-inline-start: calc(50% - 3rem);
+    /* it starts out peeking from behind the screenshot; a click brings it out */
+    inset-inline-start: -3.75rem;
     inline-size: 6rem;
     block-size: 6rem;
     filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.2));
     pointer-events: auto;
     cursor: pointer;
     animation:
-      b-walk 2.2s cubic-bezier(0.3, 0.6, 0.4, 1) 0.8s both,
-      b-step 0.275s ease-in-out 0.8s 8 alternate;
+      b-walk 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) 0.8s both,
+      b-step 0.225s ease-in-out 0.8s 4 alternate;
   }
   @keyframes b-walk {
     from {

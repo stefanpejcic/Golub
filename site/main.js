@@ -166,11 +166,11 @@ if (logo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-// a click sends the mascot running back behind the screenshot, where it only peeks out; another click brings it back
+// the mascot peeks out from behind the screenshot; a click brings it out, another sends it running back to peek
 const mascot = document.querySelector('.b-mascot');
 if (mascot) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let away = false;
+  let away = true;
   let busy = false;
   mascot.addEventListener('click', async () => {
     if (busy) return;
