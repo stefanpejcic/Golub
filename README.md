@@ -26,6 +26,8 @@ It runs as one small container: no PHP, no database, no cron jobs, no plugins to
 
 The name is Serbian for *pigeon*, as in carrier pigeon.
 
+**[Try the live demo](https://demo.golubmail.com)**: the real interface with made-up mail, running entirely in your browser. More at [golubmail.com](https://golubmail.com).
+
 ![Golub webmail inbox in the light theme, with the folder list, message list and an open message](assets/screenshots/inbox-light.png)
 
 <table>
@@ -235,7 +237,7 @@ go test -race ./...
 go run ./cmd/golub
 ```
 
-The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
+The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website is plain HTML in [`site/`](site). End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
 
 Golub follows [semantic versioning](https://semver.org). `VERSION` holds the next release; builds in between report `X.Y.Z-dev.N`.
 

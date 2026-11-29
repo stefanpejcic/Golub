@@ -27,6 +27,7 @@ jobs:
       - run: npm test
       - run: npm run check:locales
       - run: npm run build
+      - run: npm run build:demo
       - uses: actions/upload-artifact@v7
         with:
           name: ui-dist
