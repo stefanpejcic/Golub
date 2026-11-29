@@ -166,36 +166,73 @@ if (logo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-// the mascot peeks out from behind the screenshot; a click brings it out, another sends it running back to peek
-const mascot = document.querySelector('.b-mascot');
-if (mascot) {
+// the mascot peeks out from behind the screenshot; a click brings it out, another sends it back to peek.
+// After two rounds it runs off to hide behind the left edge instead, and a click there sends it back to the right.
+const right = document.querySelector('.b-mascot:not(.b-mascot-left)');
+const left = document.querySelector('.b-mascot-left');
+if (right && left) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let away = true;
+  const PEEK = '-3.75rem';
+  const HIDDEN = '-6.5rem';
+  const OUT = 'calc(50% - 3rem)';
+  let state = 'peek';
+  let rounds = 0;
   let busy = false;
-  mascot.addEventListener('click', async () => {
+
+  // move one mascot along its lane, hopping, facing the way it goes; side is the CSS property that places it
+  async function go(el, side, to, time, face, ease) {
+    const from = getComputedStyle(el)[side === 'start' ? 'insetInlineStart' : 'insetInlineEnd'];
+    for (const a of el.getAnimations()) a.cancel();
+    const prop = side === 'start' ? 'insetInlineStart' : 'insetInlineEnd';
+    const t = still ? 0 : time;
+    const move = el.animate([{ [prop]: from }, { [prop]: to }], { duration: t, easing: ease, fill: 'forwards' });
+    const step = time > 900 ? 275 : 130;
+    const hop = t
+      ? el.animate(
+          [{ transform: `scaleX(${face}) translateY(0) rotate(-4deg)` }, { transform: `scaleX(${face}) translateY(-6px) rotate(4deg)` }],
+          { duration: step, iterations: Math.max(1, Math.round(t / step)), direction: 'alternate' },
+        )
+      : null;
+    await move.finished;
+    hop?.cancel();
+  }
+  const slow = 'cubic-bezier(0.3, 0.6, 0.4, 1)';
+  const fast = 'cubic-bezier(0.5, 0, 0.75, 1)';
+
+  async function click(fn) {
     if (busy) return;
     busy = true;
-    const from = getComputedStyle(mascot).insetInlineStart;
-    for (const a of mascot.getAnimations()) a.cancel();
-    const to = away ? 'calc(50% - 3rem)' : '-3.75rem';
-    // it runs away fast, facing left, and walks back slowly, facing right
-    const time = still ? 0 : away ? 1400 : 650;
-    const face = away ? 1 : -1;
-    const move = mascot.animate([{ insetInlineStart: from }, { insetInlineStart: to }], {
-      duration: time,
-      easing: away ? 'cubic-bezier(0.3, 0.6, 0.4, 1)' : 'cubic-bezier(0.5, 0, 0.75, 1)',
-      fill: 'forwards',
-    });
-    const step = away ? 275 : 130;
-    const steps = still
-      ? null
-      : mascot.animate(
-          [{ transform: `scaleX(${face}) translateY(0) rotate(-4deg)` }, { transform: `scaleX(${face}) translateY(-6px) rotate(4deg)` }],
-          { duration: step, iterations: Math.max(1, Math.round(time / step)), direction: 'alternate' },
-        );
-    await move.finished;
-    steps?.cancel();
-    away = !away;
+    await fn();
     busy = false;
-  });
+  }
+
+  right.addEventListener('click', () =>
+    click(async () => {
+      if (state === 'peek') {
+        await go(right, 'start', OUT, 1400, 1, slow);
+        state = 'out';
+        return;
+      }
+      rounds++;
+      if (rounds < 2) {
+        await go(right, 'start', PEEK, 650, -1, fast);
+        state = 'peek';
+        return;
+      }
+      // after the second round it has had enough: it vanishes behind the picture and turns up on the other side
+      rounds = 0;
+      await go(right, 'start', HIDDEN, 650, -1, fast);
+      await go(left, 'end', PEEK, 900, -1, slow);
+      state = 'left';
+    }),
+  );
+
+  left.addEventListener('click', () =>
+    click(async () => {
+      if (state !== 'left') return;
+      await go(left, 'end', HIDDEN, 650, 1, fast);
+      await go(right, 'start', PEEK, 900, 1, slow);
+      state = 'peek';
+    }),
+  );
 }

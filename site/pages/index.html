@@ -157,6 +157,17 @@
       b-walk 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) 0.8s both,
       b-step 0.225s ease-in-out 0.8s 4 alternate;
   }
+  /* a second hiding place behind the left edge of the screenshot; the mascot runs there after a few rounds */
+  .b-lane-left {
+    inset-inline-start: auto;
+    inset-inline-end: 100%;
+  }
+  .b-mascot-left {
+    inset-inline-start: auto;
+    inset-inline-end: -6.5rem;
+    transform: scaleX(-1);
+    animation: none;
+  }
   @keyframes b-walk {
     from {
       inset-inline-start: -6.5rem;
@@ -217,44 +228,6 @@
     margin-block-end: 3rem;
   }
 
-  .b-stats {
-    background: var(--color-surface);
-    border-block-end: 1px solid var(--color-border);
-  }
-  .b-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .b-stats-grid div {
-    display: grid;
-    gap: 0.15rem;
-    padding: 1.75rem 0.75rem;
-    text-align: center;
-  }
-  .b-stats-grid div + div {
-    border-inline-start: 1px solid var(--color-border);
-  }
-  .b-stats strong {
-    font-size: 2rem;
-    font-weight: 650;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-  .b-stats span {
-    color: var(--color-text-muted);
-    font-size: 0.92rem;
-  }
-  @media (max-width: 640px) {
-    .b-stats-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .b-stats-grid div:nth-child(3) {
-      border-inline-start: 0;
-    }
-    .b-stats-grid div:nth-child(n + 3) {
-      border-block-start: 1px solid var(--color-border);
-    }
-  }
   .b-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -490,6 +463,12 @@
       animation: none;
     }
   }
+  .b-faq-grid {
+    align-items: start;
+  }
+  .b-faq .faq details:first-child {
+    border-block-start: 1px solid var(--color-border);
+  }
   .b-split {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -500,7 +479,8 @@
   .b-bench {
     align-items: start;
   }
-  .b-bench-text {
+  .b-bench-text,
+  .b-faq-text {
     position: sticky;
     inset-block-start: 6rem;
   }
@@ -514,32 +494,18 @@
     line-height: 1;
     margin: 0 0 0.5rem;
   }
-  .b-end {
-    padding-block: 6rem;
-    background: var(--color-surface);
-    border-block-start: 1px solid var(--color-border);
-  }
-  .b-end-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2rem;
-  }
-  .b-end h2 {
-    margin: 0;
-  }
   @media (max-width: 640px) {
     .b-cards {
       grid-template-columns: 1fr;
     }
   }
   @media (max-width: 900px) {
-    .b-bench-text {
+    .b-bench-text,
+    .b-faq-text {
       position: static;
     }
     .b-top,
-    .b-split,
-    .b-end-inner {
+    .b-split {
       grid-template-columns: 1fr;
     }
     .b-facts {
@@ -586,6 +552,25 @@
               </div>
               <div class="slider-arrows"><button type="button" data-step="-1" aria-label="Previous"></button><button type="button" data-step="1" aria-label="Next"></button></div>
               <span class="b-lane" aria-hidden="true"><svg class="b-mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="96" height="96">
+  <g stroke="#00ADD8" stroke-width="5" stroke-linecap="round">
+    <path d="M4 62h16M10 74h14M4 86h18"/>
+  </g>
+  <path d="M36 82 16 72l4 24Z" fill="#007D9C" stroke="#007D9C" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 84c0-22 18-36 40-36 10 0 16-4 18-12 8-12 30-10 32 6 1 8-3 14-8 18 6 6 8 14 8 22 0 22-20 34-46 34-26 0-44-12-44-32Z" fill="#00ADD8"/>
+  <path d="M78 58c10 8 26 6 34-4" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round"/>
+  <path d="M80 67c10 6 24 4 32-6" fill="none" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 78c16-10 40-8 52 6-8 14-34 18-50 10-8-4-8-12-2-16Z" fill="#007D9C"/>
+  <path d="M46 90l10 2M50 96l8 1" stroke="#00ADD8" stroke-width="3" stroke-linecap="round"/>
+  <g class="b-eye"><circle cx="102" cy="38" r="7.5" fill="#fff"/><circle cx="103.5" cy="38.5" r="4" fill="#0b1220"/><circle cx="105" cy="37" r="1.3" fill="#fff"/></g>
+  <ellipse cx="113" cy="40" rx="3.2" ry="2.4" fill="#fff"/>
+  <path d="M115 42.5l9 3.5-9 2.5Z" fill="#334155" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <g transform="rotate(-10 102 96)">
+    <rect x="89" y="87" width="26" height="18" rx="2.5" fill="#fff" stroke="#0b1220" stroke-width="2.5"/>
+    <path d="M90.5 89 102 97l11.5-8" fill="none" stroke="#0b1220" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <path d="M62 116v6M76 116v6M58 122h8M72 122h8" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+</svg></span>
+              <span class="b-lane b-lane-left" aria-hidden="true"><svg class="b-mascot b-mascot-left" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="96" height="96">
   <g stroke="#00ADD8" stroke-width="5" stroke-linecap="round">
     <path d="M4 62h16M10 74h14M4 86h18"/>
   </g>
@@ -777,9 +762,38 @@
         </div>
       </section>
 
-      <section class="b-end">
-        <div class="wrap b-end-inner">
-          <h2>See it with your own eyes before you install anything.</h2>
-          <a class="btn btn-primary btn-lg" href="https://demo.golubmail.com/" target="_blank" rel="noopener">Open the live demo</a>
+      <section class="b-section b-faq" style="padding-top: 0">
+        <div class="wrap b-split b-faq-grid">
+          <div class="b-faq-text">
+            <h2>Questions</h2>
+            <p class="b-sub" style="margin: 0">More in the <a href="/docs/">documentation</a>, or ask on <a href="https://github.com/stefanpejcic/Golub/issues">GitHub</a>.</p>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>What is Golub?</summary>
+              <p>A self-hosted webmail client: a web app that lets people use their email account in the browser. It connects to an existing IMAP and SMTP mail server; it is not a mail server itself.</p>
+            </details>
+            <details>
+              <summary>Is Golub a Roundcube alternative?</summary>
+              <p>Yes. Golub covers the everyday Roundcube features, such as folders, search, threads, compose, contacts, identities, signatures and PGP, in a single Go binary instead of a PHP application with a database. Roundcube has a large plugin ecosystem and features Golub does not have yet, such as server-side filters (Sieve).</p>
+            </details>
+            <details>
+              <summary>Which mail servers does Golub work with?</summary>
+              <p>Any server that speaks IMAP and SMTP submission. It is built and tested against Dovecot and Postfix, including docker-mailserver. Single sign-on needs a Dovecot master user.</p>
+            </details>
+            <details>
+              <summary>Does Golub need a database?</summary>
+              <p>No. Sessions live in an encrypted cookie, and settings, contacts and signatures are stored in the user's own mailbox in hidden IMAP folders. Restart it whenever you like.</p>
+            </details>
+            <details>
+              <summary>Does it work on phones?</summary>
+              <p>Yes. The interface adapts to small screens and supports swipe gestures. There is no separate app to install.</p>
+            </details>
+            <details>
+              <summary>Is Golub free?</summary>
+              <p>Yes. It is open source under GPL-3.0-or-later, with no paid edition and no telemetry.</p>
+            </details>
+          </div>
         </div>
       </section>
+

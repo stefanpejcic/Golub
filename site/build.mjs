@@ -34,7 +34,7 @@ function date(d) {
   return new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-function releaseHtml(r, limit) {
+function releaseHtml(r, limit, latest = false) {
   const titles = { feat: 'New', fix: 'Fixed', perf: 'Faster' };
   let body = '';
   for (const [k, list] of Object.entries(r.groups)) {
@@ -45,7 +45,7 @@ function releaseHtml(r, limit) {
   }
   if (!body) body = '<p class="muted">Maintenance release: tests, documentation and build updates.</p>';
   return `<article class="release" id="v${r.version}">
-  <header><h3><a href="${github}/releases/tag/${r.tag}">Golub ${r.version}</a></h3><time datetime="${r.date}">${date(r.date)}</time></header>
+  <header><h3><a href="${github}/releases/tag/${r.tag}">Golub ${r.version}</a>${latest ? '<span class="latest">Latest</span>' : ''}</h3><time datetime="${r.date}">${date(r.date)}</time></header>
   ${body}
   <p class="release-links"><a href="${github}/releases/tag/${r.tag}">Release notes</a><span aria-hidden="true">·</span><code>ghcr.io/stefanpejcic/golub:${r.version}</code></p>
 </article>`;
@@ -110,7 +110,10 @@ const starCount = await stars();
 const rel = releases();
 const latest = rel[0] ?? { version: '0.0.0', date: new Date().toISOString().slice(0, 10) };
 const langs = languages();
-const layout = readFileSync(join(here, 'layout.html'), 'utf8');
+const cta = readFileSync(join(here, 'cta.html'), 'utf8').replace(/^<!--.*-->\n/gm, '');
+// the 404 page fills the window on its own, so it goes without the closing band
+const layoutFor = (file) => readFileSync(join(here, 'layout.html'), 'utf8').replace('{{cta}}', file === '404.html' ? '' : cta);
+const layout = layoutFor('');
 const vars = {
   version: latest.version,
   minor: latest.version.split('.').slice(0, 2).join('.'),
@@ -123,7 +126,7 @@ const vars = {
   'language-names': langs.map((l) => l.english).join(', ').replace(/, ([^,]*)$/, ' and $1'),
   'language-table': languageTable(langs),
   'news-latest': newsList(rel, 3),
-  'news-all': rel.map((r) => releaseHtml(r, 12)).join('\n'),
+  'news-all': rel.map((r, i) => releaseHtml(r, 12, i === 0)).join('\n'),
 };
 const fill = (s) => s.replace(/\{\{([a-z-]+)\}\}/g, (m, k) => vars[k] ?? m);
 
@@ -291,7 +294,7 @@ for (const file of pages(join(here, 'pages')).filter((f) => drafts || !f.startsW
   const content = fill(src.replace(/<!--meta .+? -->\n?/, ''));
   const path = '/' + file.replace(/index\.html$/, '').replace(/\.html$/, '');
   const title = meta.title ? `${meta.title} · Golub` : 'Golub: fast, private webmail for your own mail server';
-  let html = layout
+  let html = layoutFor(file)
     .replace(/\{\{title\}\}/g, esc(title))
     .replace(/\{\{description\}\}/g, esc(meta.description ?? ''))
     .replace(/\{\{canonical\}\}/g, origin + path)
