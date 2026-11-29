@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Captures the wiki screenshots from the same invented demo mailbox as the README ones.
+// Captures the documentation screenshots (site/docs/images) from the same invented demo mailbox as the README ones.
 // Usage: GOLUB_URL=http://localhost:8080 E2E_PASSWORD=... node screenshots/docs.mjs <output dir>
 import { chromium, devices } from '@playwright/test';
 import { mkdirSync } from 'node:fs';

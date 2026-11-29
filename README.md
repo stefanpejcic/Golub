@@ -145,7 +145,7 @@ How it was measured, on 27 November 2026, with Golub 0.3.0 measured again the sa
 
 ## Documentation
 
-The [wiki](https://github.com/stefanpejcic/Golub/wiki) covers installation, every configuration option, single sign-on, branding, and every page and setting of the interface, with screenshots.
+The [documentation](https://golubmail.com/docs/) covers installation, every configuration option, single sign-on, branding, and every page and setting of the interface, with screenshots.
 
 ## Quick start
 
@@ -237,7 +237,7 @@ go test -race ./...
 go run ./cmd/golub
 ```
 
-The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website is plain HTML in [`site/`](site). End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
+The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website lives in [`site/`](site): plain HTML pages in a shared layout, built with `node site/build.mjs` and previewed with `node site/serve.mjs`. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
 
 Golub follows [semantic versioning](https://semver.org). `VERSION` holds the next release; builds in between report `X.Y.Z-dev.N`.
 
@@ -281,7 +281,7 @@ Any server that speaks IMAP and SMTP submission. It is built and tested against 
 No. Sessions live in an encrypted cookie, and settings, contacts and signatures are stored in the user's own mailbox in hidden IMAP folders.
 
 **How do I install Golub?**
-Run the `ghcr.io/stefanpejcic/golub` Docker image with your IMAP host and a secret key, as in [Quick start](#quick-start). Images are published for amd64 and arm64. Step-by-step guides are in the [wiki](https://github.com/stefanpejcic/Golub/wiki/Installation).
+Run the `ghcr.io/stefanpejcic/golub` Docker image with your IMAP host and a secret key, as in [Quick start](#quick-start). Images are published for amd64 and arm64. Step-by-step guides are in the [documentation](https://golubmail.com/docs/installation/).
 
 **Does Golub support PGP encryption?**
 Yes. OpenPGP encryption, decryption and signatures run in the browser and work with Thunderbird, Mailvelope and other PGP/MIME clients.
