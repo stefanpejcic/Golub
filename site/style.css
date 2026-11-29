@@ -2091,11 +2091,18 @@ a.b-card {
   font-size: clamp(2.6rem, 6vw, 5rem);
   line-height: 0.98;
   letter-spacing: -0.05em;
-  max-inline-size: 13ch;
   color: #ffffff;
 }
 .b-end-title span{
   color: #7fd8ee;
+  white-space: nowrap;
+}
+/* the lead-in is smaller, so "a better webmail." fits on one line */
+.b-end-title small{
+  display: block;
+  margin-block-end: 0.12em;
+  font-size: 0.6em;
+  letter-spacing: -0.04em;
 }
 .b-end-actions{
   display: flex;
