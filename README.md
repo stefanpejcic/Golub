@@ -143,6 +143,8 @@ Golub **keeps one IMAP connection per user open and reuses it**, where the other
 
 How it was measured, on 27 November 2026, with Golub 0.3.0 measured again the same way on 28 November: a 4-core VPS that also runs OpenPanel, docker-mailserver 17, and each client's official image. Roundcube runs with its defaults (Apache and SQLite), SnappyMail with a domain file pointing at the mail server, and Afterlogic with MySQL as in its own compose file. The load rows come from ten different accounts, each sending 200 requests one after another with ApacheBench; every client asks for the same page of 50 messages without threads, and peak RAM is the cgroup peak of every container the client needs. The page rows are medians of five runs in Chromium over a link with about 120 ms latency, so they include the network. Cypht 2.15.0 was tried too, but its Docker image could not open any folder on the test server, so it is left out. The setup and scripts are in [`e2e/bench`](e2e/bench).
 
+Side-by-side comparisons are on the website: [Golub vs Roundcube](https://golubmail.com/alternatives/roundcube/), [Golub vs SnappyMail](https://golubmail.com/alternatives/snappymail/) and [Golub vs Afterlogic WebMail Lite](https://golubmail.com/alternatives/afterlogic/).
+
 ## Documentation
 
 The [documentation](https://golubmail.com/docs/) covers installation, every configuration option, single sign-on, branding, and every page and setting of the interface, with screenshots.
@@ -172,6 +174,8 @@ Then open `http://localhost:8080` and sign in with a mailbox address and passwor
 Put Golub behind your reverse proxy for HTTPS, and set `GOLUB_TRUST_PROXY` to the proxy's address so it sees the real client IP and protocol. Golub can also serve HTTPS itself with `GOLUB_TLS_CERT` and `GOLUB_TLS_KEY`.
 
 Images are published for `linux/amd64` and `linux/arm64`, signed with cosign and carry an SBOM and build provenance. `GET /healthz` reports the running version.
+
+More ways to install, the image tags and how to check the signature are on [golubmail.com/download](https://golubmail.com/download/).
 
 Every CI build is scanned with [Trivy](https://trivy.dev) and fails on a high or critical vulnerability that has a fix.
 
@@ -237,7 +241,7 @@ go test -race ./...
 go run ./cmd/golub
 ```
 
-The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website lives in [`site/`](site): plain HTML pages in a shared layout, built with `node site/build.mjs` and previewed with `node site/serve.mjs`. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
+The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website lives in [`site/`](site): plain HTML pages in a shared layout, built with `node site/build.mjs`, checked with `node site/check.mjs` and previewed with `node site/serve.mjs`. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
 
 Golub follows [semantic versioning](https://semver.org). `VERSION` holds the next release; builds in between report `X.Y.Z-dev.N`.
 
@@ -272,7 +276,7 @@ Send the change as a pull request. The Arabic translation was made without a nat
 A self-hosted webmail client: a web app that lets people use their email account in the browser. It connects to an existing IMAP and SMTP mail server; it is not a mail server itself.
 
 **Is Golub a Roundcube alternative?**
-Yes. Golub covers the everyday Roundcube features (folders, search, threads, compose, contacts, identities, signatures, PGP) in a single Go binary instead of a PHP application with a database. It uses far less memory and one IMAP connection per user (see [Benchmarks](#benchmarks)). Roundcube has a large plugin ecosystem and features Golub does not have yet, such as server-side filters (Sieve).
+Yes. Golub covers the everyday Roundcube features (folders, search, threads, compose, contacts, identities, signatures, PGP) in a single Go binary instead of a PHP application with a database. It uses far less memory and one IMAP connection per user (see [Benchmarks](#benchmarks)). Roundcube has a large plugin ecosystem for features beyond everyday mail. The [full comparison](https://golubmail.com/alternatives/roundcube/) is on the website.
 
 **Which mail servers does Golub work with?**
 Any server that speaks IMAP and SMTP submission. It is built and tested against Dovecot and Postfix, including docker-mailserver. Single sign-on needs a Dovecot master user.

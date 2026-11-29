@@ -1,0 +1,170 @@
+<!--meta {"title":"Golub vs SnappyMail","description":"A lightweight SnappyMail alternative: how Golub and SnappyMail compare on features, memory, speed and setup, and how to switch.","nav":"-","og":"/og/vs-snappymail.png"} -->
+      <header class="page-head waves">
+        <div class="wrap">
+          <h1>Golub vs SnappyMail</h1>
+          <p>SnappyMail is a fast PHP webmail that grew out of RainLoop. Golub covers the everyday features with no PHP at all. Here is an honest comparison.</p>
+        </div>
+      </header>
+
+      <section class="b-stats" aria-label="Golub compared with SnappyMail">
+        <div class="wrap b-stats-grid">
+          <div><strong>13×</strong><span>smaller image to download</span></div>
+          <div><strong>15×</strong><span>less memory at idle</span></div>
+          <div><strong>11×</strong><span>more inbox loads per second</span></div>
+          <div><strong>200×</strong><span>fewer IMAP connections</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Choose Golub if</h2>
+            <ul class="checklist">
+              <li><span><strong>You want little to run.</strong> One 7 MB container, no PHP, no web server, no database to back up or upgrade.</span></li>
+              <li><span><strong>You host many mailboxes.</strong> One IMAP connection per user and a fraction of the memory per server.</span></li>
+              <li><span><strong>Your users want a modern mailbox</strong> that works the same on a phone and a desktop, with dark mode and OpenPGP built in.</span></li>
+              <li><span><strong>You log users in from a panel.</strong> Single sign-on and branding are built in, set with a few environment variables.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Choose SnappyMail if</h2>
+            <ul class="checklist">
+              <li><span><strong>You want an admin panel in the browser.</strong> SnappyMail is set up from a web admin page; Golub is set with environment variables.</span></li>
+              <li><span><strong>You rely on its extensions</strong> or one of the many languages SnappyMail is translated into.</span></li>
+              <li><span><strong>You already run it</strong> and it does what your users need.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <h2>Measured side by side</h2>
+          <p class="intro">Golub 0.3.0 and SnappyMail 3.1.4 reading the same mailbox on the same server, each from its official image. Bars are drawn to scale.</p>
+          <div class="bars" style="margin-top: 2rem">
+            <figure>
+              <figcaption>Image download <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 7.4%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>7.1 MB</b></li>
+                <li style="--v: 100.0%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>95.5 MB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Memory at idle <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 6.4%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>4.6 MB</b></li>
+                <li style="--v: 100.0%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>72 MB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Inbox loads per second, 10 users <span>bigger is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 100.0%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>502</b></li>
+                <li style="--v: 8.8%"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span><span class="bar"></span><b>44</b></li>
+              </ul>
+            </figure>
+          </div>
+          <div class="table-wrap" style="margin-top: 2.5rem">
+            <table class="num">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Image download</th><td class="best">7.1 MB</td><td>95.5 MB</td></tr>
+                <tr><th scope="row">Image unpacked</th><td class="best">17.7 MB</td><td>252 MB</td></tr>
+                <tr><th scope="row">Memory at idle</th><td class="best">4.6 MB</td><td>72 MB</td></tr>
+                <tr><th scope="row">Peak memory, 10 users</th><td class="best">17 MB</td><td>95 MB</td></tr>
+                <tr><th scope="row">Message list, 10 users</th><td class="best">502 req/s, 19 ms</td><td>44 req/s, 223 ms</td></tr>
+                <tr><th scope="row">Message list, 50,000 messages</th><td class="best">70 req/s, 138 ms</td><td>26 req/s, 382 ms</td></tr>
+                <tr><th scope="row">IMAP connections, 2,000 requests</th><td class="best">10</td><td>2,000</td></tr>
+                <tr><th scope="row">Sign in to inbox shown</th><td>0.86 s</td><td>0.86 s</td></tr>
+                <tr><th scope="row">Open the 50,000-message folder</th><td class="best">0.22 s</td><td>0.31 s</td></tr>
+                <tr><th scope="row">Open a message</th><td class="best">0.32 s</td><td>0.83 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">SnappyMail ran from its official image with a domain file pointing at the mail server. <a href="https://github.com/stefanpejcic/Golub#benchmarks">Method and scripts</a>. SnappyMail is a trademark of its owners; this page is not affiliated with the SnappyMail project.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>Features</h2>
+          <p class="intro">What each client offers out of the box.</p>
+          <div class="table-wrap" style="margin-top: 1.5rem">
+            <table class="compare">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Folders, search, threads</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Rich text and plain text, drafts</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Identities and signatures</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Contacts and vCard</th><td class="yes">Yes</td><td class="yes">Yes, with CardDAV sync</td></tr>
+                <tr><th scope="row">OpenPGP encryption</th><td class="yes">Built in, in the browser</td><td class="yes">Built in</td></tr>
+                <tr><th scope="row">Admin panel in the browser</th><td class="no">No, environment variables</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Extensions</th><td class="no">No</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Single sign-on from a control panel</th><td class="yes">Built in</td><td class="some">Extensions</td></tr>
+                <tr><th scope="row">Your own name, logo and colour</th><td class="yes">Three settings</td><td class="some">Themes and admin panel</td></tr>
+                <tr><th scope="row">Phone layout and dark mode</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Languages</th><td>{{languages}}</td><td class="best">Many more</td></tr>
+                <tr><th scope="row">License</th><td>GPL-3.0</td><td>AGPL-3.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <h2>How they are built</h2>
+          <p class="intro">Both are web clients for an existing IMAP and SMTP server. The difference is everything around them.</p>
+          <div class="table-wrap" style="margin-top: 1.5rem">
+            <table class="compare">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/snappymail.png" alt="" width="20" height="20" />SnappyMail</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Written in</th><td><span class="tech"><img src="/logos/stack/go.svg" alt="" width="18" height="18" />Go</span> <span class="tech"><img src="/logos/stack/svelte.svg" alt="" width="18" height="18" />Svelte</span></td><td><span class="tech"><img src="/logos/stack/php.svg" alt="" width="18" height="18" />PHP</span> <span class="tech"><img src="/logos/stack/javascript.svg" alt="" width="18" height="18" />JavaScript</span></td></tr>
+                <tr><th scope="row">Runs as</th><td><span class="tech"><img src="/logos/stack/docker.svg" alt="" width="18" height="18" />One binary or container</span></td><td><span class="tech"><img src="/logos/stack/php.svg" alt="" width="18" height="18" />PHP</span> <span class="tech"><img src="/logos/stack/apache.svg" alt="" width="18" height="18" />a web server</span></td></tr>
+                <tr><th scope="row">Database</th><td>None</td><td>Optional, for contacts: <span class="tech"><img src="/logos/stack/mysql.svg" alt="" width="18" height="18" />MySQL</span> <span class="tech"><img src="/logos/stack/postgresql.svg" alt="" width="18" height="18" />PostgreSQL</span> <span class="tech"><img src="/logos/stack/sqlite.svg" alt="" width="18" height="18" />SQLite</span></td></tr>
+                <tr><th scope="row">Settings</th><td>In the user's own mailbox</td><td>In files on the server</td></tr>
+                <tr><th scope="row">IMAP connections</th><td>One per user, kept open</td><td>A new one per request</td></tr>
+                <tr><th scope="row">Updating</th><td>Replace the container</td><td>Replace the files</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Switching from SnappyMail</h2>
+            <p class="intro">Mail stays on your IMAP server, so nothing moves. You can run Golub next to SnappyMail while your users try it.</p>
+          </div>
+          <ol class="steps">
+            <li><strong>Start Golub</strong> with the same IMAP and SMTP server SnappyMail uses. <a href="/docs/installation/">Installation</a></li>
+            <li><strong>Let users sign in</strong> with the same address and password. Folders and mail are there as they were.</li>
+            <li><strong>Bring contacts over.</strong> Export them from SnappyMail as vCard and import the file in Golub's address book.</li>
+            <li><strong>Set up identities and signatures</strong> again in Golub's settings; they are saved in the mailbox from then on.</li>
+            <li><strong>Point your panel's webmail link</strong> at Golub, or use <a href="/docs/single-sign-on/">single sign-on</a>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap narrow">
+          <h2>Questions</h2>
+          <details>
+            <summary>Is Golub a drop-in replacement for SnappyMail?</summary>
+            <p>For reading and writing mail, yes: it talks to the same IMAP and SMTP server and users sign in the same way. SnappyMail plugins and its admin panel settings do not carry over.</p>
+          </details>
+          <details>
+            <summary>Can Golub and SnappyMail run on the same server?</summary>
+            <p>Yes. Both are only clients of your mail server, so they can run side by side on different addresses or ports while you compare them.</p>
+          </details>
+          <details>
+            <summary>Will users lose mail or folders when switching?</summary>
+            <p>No. Mail and folders live on the IMAP server and both clients show the same mailbox. Only SnappyMail's own settings and contacts stay on its server; contacts can be exported as vCard.</p>
+          </details>
+          <details>
+            <summary>Why is Golub so much smaller and faster?</summary>
+            <p>It is one Go binary with no PHP runtime, web server or database, and it keeps each user's IMAP connection open instead of logging in again on every request.</p>
+          </details>
+        </div>
+      </section>

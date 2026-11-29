@@ -219,6 +219,33 @@ function docPages() {
     });
 }
 
+
+// every screenshot (/screens/*.jpg, /docs/images/*.png) becomes a <picture> with the AVIF and WebP copies made by
+// e2e/screenshots/optimize.mjs, so browsers fetch a fraction of the bytes
+const shotWidths = {};
+for (const [dir, url] of [['screens', '/screens/'], ['docs/images', '/docs/images/']]) {
+  for (const f of readdirSync(join(here, dir))) {
+    const m = /^(.+)-(\d+)\.avif$/.exec(f);
+    if (m) (shotWidths[url + m[1]] ??= []).push(Number(m[2]));
+  }
+}
+function pictures(html) {
+  return html.replace(/<img ([^>]*?)src="(\/(?:screens|docs\/images)\/[\w-]+)\.(jpg|png)"([^>]*?)\s*\/?>/g, (tag, before, base, ext, after) => {
+    const widths = (shotWidths[base] ?? []).sort((a, b) => a - b);
+    if (!widths.length) return tag;
+    const narrow = /\/(phone|mobile)-/.test(base);
+    const sizes = narrow ? '(max-width: 640px) 50vw, 320px' : base.startsWith('/docs/') ? '(max-width: 900px) 100vw, 768px' : '(max-width: 900px) 100vw, 60vw';
+    const set = (type) => widths.map((w) => `${base}-${w}.${type} ${w}w`).join(', ');
+    return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}" /><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}" /><img ${before}src="${base}.${ext}"${after} /></picture>`;
+  });
+}
+
+// a page uses its own social image from site/og (made by e2e/screenshots/og-pages.mjs) when there is one
+const ogFor = (path) => {
+  const name = path.replace(/^\/|\/$/g, '').replace(/\//g, '-');
+  return name && existsSync(join(here, 'og', `${name}.png`)) ? `/og/${name}.png` : '/og.png';
+};
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
@@ -235,6 +262,8 @@ function text(html) {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
     .replace(/[ \t]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -299,11 +328,12 @@ for (const file of pages(join(here, 'pages')).filter((f) => drafts || !f.startsW
     .replace(/\{\{title\}\}/g, esc(title))
     .replace(/\{\{description\}\}/g, esc(meta.description ?? ''))
     .replace(/\{\{canonical\}\}/g, origin + path)
+    .replace(/\{\{og\}\}/g, meta.og ?? ogFor(path))
     .replace('{{head}}', file === '404.html' ? '<meta name="robots" content="noindex" />' : structured(meta, path, content))
     .replace('{{content}}', content);
   // the current section gets the selected look, like the open folder in the app
   html = html.replace(new RegExp(`data-nav="${meta.nav ?? '-'}"`, 'g'), 'aria-current="page"');
-  html = fill(html);
+  html = pictures(fill(html));
   const target = join(out, file);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, html);
@@ -312,20 +342,51 @@ for (const file of pages(join(here, 'pages')).filter((f) => drafts || !f.startsW
   llms.push({ path, title: meta.title ?? 'Home', description: meta.description ?? '', body: text(content) });
 }
 
-for (const d of docPages()) {
-  const path = `/docs/${d.slug ? d.slug + '/' : ''}`;
+// the order of the sidebar decides previous and next
+const sidebarOrder = [...readFileSync(join(docsDir, '_Sidebar.md'), 'utf8').matchAll(/\]\(([^)#]+)\)/g)].map((m) => m[1]);
+const allDocs = docPages().sort((a, b) => sidebarOrder.indexOf(a.name) - sidebarOrder.indexOf(b.name));
+const docUrl = (d) => `/docs/${d.slug ? d.slug + '/' : ''}`;
+const searchIndex = [];
+const arrow = (dir) =>
+  `<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="${dir === 'prev' ? 'm10 3.5-4.5 4.5 4.5 4.5' : 'm6 3.5 4.5 4.5-4.5 4.5'}" /></svg>`;
+
+for (const [i, d] of allDocs.entries()) {
+  const path = docUrl(d);
+  // "on this page" lists the sections of pages long enough to need it
+  const heads = [...d.html.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)].map((m) => ({ level: m[1], id: m[2], text: text(m[3]) }));
+  const toc =
+    heads.filter((h) => h.level === '2').length >= 3
+      ? `<nav class="doc-toc" aria-label="On this page"><h2>On this page</h2>${heads
+          .map((h) => `<a href="#${h.id}" class="l${h.level}">${esc(h.text)}</a>`)
+          .join('')}</nav>`
+      : '';
+  const prev = allDocs[i - 1];
+  const next = allDocs[i + 1];
+  const pager = `<nav class="doc-pager" aria-label="Previous and next page">${
+    prev ? `<a class="prev" href="${docUrl(prev)}">${arrow('prev')}<span><small>Previous</small>${esc(prev.title)}</span></a>` : '<span></span>'
+  }${next ? `<a class="next" href="${docUrl(next)}"><span><small>Next</small>${esc(next.title)}</span>${arrow('next')}</a>` : ''}</nav>`;
+  searchIndex.push({ url: path, title: d.title, headings: heads.map((h) => ({ id: h.id, text: h.text })), text: text(d.html).replace(/\s+/g, ' ').slice(0, 4000) });
   const content = `      <header class="page-head waves">
         <div class="wrap">
           <h1>${esc(d.title)}</h1>
         </div>
       </header>
       <div class="section">
-        <div class="wrap docs">
-          ${docsNav(d.name)}
+        <div class="wrap docs${toc ? ' has-toc' : ''}">
+          <div class="docs-side">
+            <div class="docs-search" data-docs-search>
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m13.5 13.5-3.3-3.3" /></svg>
+              <input type="search" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off" />
+              <div class="docs-results" role="listbox" hidden></div>
+            </div>
+            ${docsNav(d.name)}
+          </div>
           <article class="prose doc">
 ${d.html}
+            ${pager}
             <p class="fine doc-edit"><a href="${github}/edit/main/site/docs/${d.name}.md">Edit this page on GitHub</a></p>
           </article>
+          ${toc}
         </div>
       </div>`;
   const meta = { title: d.title, description: d.description, nav: 'docs' };
@@ -333,15 +394,18 @@ ${d.html}
     .replace(/\{\{title\}\}/g, esc(`${d.title} · Golub`))
     .replace(/\{\{description\}\}/g, esc(d.description))
     .replace(/\{\{canonical\}\}/g, origin + path)
+    .replace(/\{\{og\}\}/g, ogFor(path))
     .replace('{{head}}', structured(meta, path, content))
     .replace('{{content}}', content);
-  html = fill(html.replace(/data-nav="docs"/g, 'aria-current="page"'));
+  html = pictures(fill(html.replace(/data-nav="docs"/g, 'aria-current="page"')));
   const target = join(out, path, 'index.html');
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, html);
   urls.push(origin + path);
   llms.push({ path, title: `Docs: ${d.title}`, description: d.description, body: text(d.html) });
 }
+// the docs search reads this once, the first time someone types in the box
+writeFileSync(join(out, 'docs', 'search.json'), JSON.stringify(searchIndex));
 
 // llms.txt (llmstxt.org) points AI tools at the pages; llms-full.txt holds their text so one fetch is enough
 const llmsIndex = `# Golub
@@ -380,6 +444,7 @@ for (const [from, to] of [
   ['web/public/favicon.svg', 'favicon.svg'],
   ['web/public/golub.svg', 'golub.svg'],
   ['site/og.png', 'og.png'],
+  ['site/og', 'og'],
 ]) {
   cpSync(join(repo, from), join(out, to), { recursive: true });
 }
@@ -389,6 +454,17 @@ if (!existsSync(fonts)) throw new Error('run npm ci in web first, the site uses 
 mkdirSync(join(out, 'fonts'));
 for (const f of ['inter-latin-wght-normal.woff2', 'inter-latin-ext-wght-normal.woff2']) cpSync(join(fonts, f), join(out, 'fonts', f));
 
+// security.txt (RFC 9116) says where to report vulnerabilities; it expires a year after each build, so it never goes stale
+const securityTxt = [
+  'Contact: https://github.com/stefanpejcic/Golub/security/advisories/new',
+  `Expires: ${new Date(Date.now() + 365 * 864e5).toISOString().replace(/\.\d+Z$/, 'Z')}`,
+  'Policy: https://github.com/stefanpejcic/Golub/security/policy',
+  'Preferred-Languages: en, sr',
+  `Canonical: ${origin}/.well-known/security.txt`,
+].join('\n') + '\n';
+mkdirSync(join(out, '.well-known'), { recursive: true });
+writeFileSync(join(out, '.well-known', 'security.txt'), securityTxt);
+writeFileSync(join(out, 'security.txt'), securityTxt);
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 writeFileSync(
   join(out, 'sitemap.xml'),

@@ -41,9 +41,13 @@ jobs:
         env:
           # read the star count for the header without the anonymous rate limit
           GITHUB_TOKEN: ${{ github.token }}
+      # a broken link or image stops the deploy
+      - run: node site/check.mjs _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # .well-known/security.txt is a dot folder
+          include-hidden-files: true
 
   # deploying from a separate job gives the uploaded artifact time to show up
   site:

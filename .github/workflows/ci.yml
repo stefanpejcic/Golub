@@ -34,6 +34,24 @@ jobs:
           path: internal/ui/dist
           include-hidden-files: true
 
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the news page is built from the release tags
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      # the site uses the app's font and theme tokens
+      - run: npm ci
+        working-directory: web
+      - run: node site/build.mjs _site
+      - run: node site/check.mjs _site
+
   go:
     runs-on: ubuntu-latest
     needs: web

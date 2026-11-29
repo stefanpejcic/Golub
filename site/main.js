@@ -59,7 +59,7 @@ if (box) {
   for (const btn of document.querySelectorAll('[data-zoom]')) {
     btn.addEventListener('click', () => {
       const small = btn.querySelector('img');
-      img.src = small.src;
+      img.src = small.currentSrc || small.src;
       img.alt = small.alt;
       title.textContent = btn.closest('figure').querySelector('strong')?.textContent ?? '';
       box.showModal();
@@ -235,4 +235,112 @@ if (right && left) {
       state = 'peek';
     }),
   );
+}
+
+// docs: a copy button on every code block
+for (const pre of document.querySelectorAll('.doc pre')) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn copy-code';
+  btn.textContent = 'Copy';
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+      btn.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(pre);
+      btn.textContent = 'Press Ctrl+C';
+    }
+    setTimeout(() => (btn.textContent = 'Copy'), 1600);
+  });
+  pre.append(btn);
+}
+
+// docs: "on this page" marks the section being read
+const tocLinks = [...document.querySelectorAll('.doc-toc a')];
+if (tocLinks.length) {
+  const targets = tocLinks.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const mark = () => {
+    let current = targets[0];
+    for (const t of targets) if (t.getBoundingClientRect().top < 140) current = t;
+    for (const a of tocLinks) a.setAttribute('aria-current', String(a.hash.slice(1) === current?.id));
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+}
+
+// docs: search over an index the build writes, loaded the first time someone types
+const search = document.querySelector('[data-docs-search]');
+if (search) {
+  const input = search.querySelector('input');
+  const list = search.querySelector('.docs-results');
+  let index = null;
+  let active = -1;
+  const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const highlight = (s, words) => {
+    let out = escape(s);
+    for (const w of words) out = out.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
+    return out;
+  };
+  const snippet = (text, word) => {
+    const i = text.toLowerCase().indexOf(word);
+    if (i < 0) return '';
+    const start = Math.max(0, i - 40);
+    return (start ? '…' : '') + text.slice(start, i + 80).trim() + '…';
+  };
+  async function run() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      list.hidden = true;
+      return;
+    }
+    index ??= await fetch('/docs/search.json').then((r) => r.json());
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = [];
+    for (const page of index) {
+      const hay = (page.title + ' ' + page.text).toLowerCase();
+      if (!words.every((w) => hay.includes(w))) continue;
+      // a heading that matches sends the reader straight to that section
+      const head = page.headings.find((h) => words.every((w) => h.text.toLowerCase().includes(w)));
+      const score = (page.title.toLowerCase().includes(q) ? 10 : 0) + (head ? 5 : 0) + words.reduce((n, w) => n + hay.split(w).length - 1, 0) / 50;
+      hits.push({ page, head, score });
+    }
+    hits.sort((a, b) => b.score - a.score);
+    active = -1;
+    list.innerHTML = hits.length
+      ? hits
+          .slice(0, 8)
+          .map(
+            ({ page, head }) =>
+              `<a role="option" href="${page.url}${head ? '#' + head.id : ''}"><span>${highlight(page.title, words)}${head ? ' › ' + highlight(head.text, words) : ''}</span><small>${highlight(snippet(page.text, words[0]), words)}</small></a>`,
+          )
+          .join('')
+      : '<p>Nothing found. Try another word.</p>';
+    list.hidden = false;
+  }
+  input.addEventListener('input', run);
+  input.addEventListener('focus', () => input.value && run());
+  input.addEventListener('keydown', (e) => {
+    const items = [...list.querySelectorAll('a')];
+    if (e.key === 'Escape') {
+      list.hidden = true;
+      input.blur();
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) {
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items.forEach((a, i) => a.setAttribute('aria-selected', String(i === active)));
+    } else if (e.key === 'Enter' && items.length) {
+      location.href = items[Math.max(active, 0)].href;
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!search.contains(e.target)) list.hidden = true;
+  });
+  // "/" jumps to the search box, as on many documentation sites
+  addEventListener('keydown', (e) => {
+    if (e.key === '/' && !/input|textarea/i.test(document.activeElement?.tagName ?? '')) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
 }

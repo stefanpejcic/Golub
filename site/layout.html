@@ -19,12 +19,12 @@
     <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
     <meta property="og:url" content="{{canonical}}" />
-    <meta property="og:image" content="https://golubmail.com/og.png" />
+    <meta property="og:image" content="https://golubmail.com{{og}}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Golub, fast and private webmail for your own mail server, with a screenshot of the mailbox" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://golubmail.com/og.png" />
+    <meta name="twitter:image" content="https://golubmail.com{{og}}" />
     {{head}}
     <script>
       // same choice and same storage as the theme switch, applied before first paint
@@ -108,6 +108,12 @@
           <a href="https://github.com/stefanpejcic/Golub/issues/new">Report a bug</a>
           <a href="https://github.com/stefanpejcic/Golub">Source code</a>
         </nav>
+        <nav aria-label="Compare">
+          <h2>Compare</h2>
+          <a href="/alternatives/roundcube/">Golub vs Roundcube</a>
+          <a href="/alternatives/snappymail/">Golub vs SnappyMail</a>
+          <a href="/alternatives/afterlogic/">Golub vs Afterlogic</a>
+        </nav>
         <nav aria-label="Resources">
           <h2>Resources</h2>
           <a href="/docs/">Documentation</a>
@@ -118,7 +124,7 @@
       </div>
       <div class="wrap foot-bottom">
         <span>Golub {{version}} · Free software under GPL-3.0-or-later</span>
-        <span>No cookies, no analytics, no third-party requests on this site.</span>
+        <span>No cookies, no analytics, no third-party requests on this site. Other product names and logos are trademarks of their owners.</span>
       </div>
     </footer>
   </body>

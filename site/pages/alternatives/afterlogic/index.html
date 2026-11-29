@@ -1,0 +1,168 @@
+<!--meta {"title":"Golub vs Afterlogic WebMail Lite","description":"A lightweight Afterlogic WebMail Lite alternative: how Golub and Afterlogic compare on features, memory, speed and setup, and how to switch.","nav":"-","og":"/og/vs-afterlogic.png"} -->
+      <header class="page-head waves">
+        <div class="wrap">
+          <h1>Golub vs Afterlogic WebMail Lite</h1>
+          <p>Afterlogic WebMail Lite is the free PHP webmail from Afterlogic. Golub covers the everyday features without PHP or MySQL. Here is an honest comparison.</p>
+        </div>
+      </header>
+
+      <section class="b-stats" aria-label="Golub compared with Afterlogic WebMail Lite">
+        <div class="wrap b-stats-grid">
+          <div><strong>55×</strong><span>smaller image to download</span></div>
+          <div><strong>100×</strong><span>less memory at idle</span></div>
+          <div><strong>33×</strong><span>more inbox loads per second</span></div>
+          <div><strong>200×</strong><span>fewer IMAP connections</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Choose Golub if</h2>
+            <ul class="checklist">
+              <li><span><strong>You want little to run.</strong> One 7 MB container, no PHP, no web server, no database to back up or upgrade.</span></li>
+              <li><span><strong>You host many mailboxes.</strong> One IMAP connection per user and a fraction of the memory per server.</span></li>
+              <li><span><strong>Your users want a modern mailbox</strong> that works the same on a phone and a desktop, with dark mode and OpenPGP built in.</span></li>
+              <li><span><strong>You log users in from a panel.</strong> Single sign-on and branding are built in, set with a few environment variables.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Choose Afterlogic WebMail Lite if</h2>
+            <ul class="checklist">
+              <li><span><strong>You want an admin panel in the browser.</strong> Afterlogic is set up from a web admin page; Golub is set with environment variables.</span></li>
+              <li><span><strong>You may move to Afterlogic's paid editions,</strong> which add more than mail.</span></li>
+              <li><span><strong>You already run it</strong> and it does what your users need.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <h2>Measured side by side</h2>
+          <p class="intro">Golub 0.3.0 and Afterlogic WebMail Lite 9.8.7 reading the same mailbox on the same server, each from its official image. Bars are drawn to scale.</p>
+          <div class="bars" style="margin-top: 2rem">
+            <figure>
+              <figcaption>Image download <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 1.8%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>7.1 MB</b></li>
+                <li style="--v: 100.0%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span><span class="bar"></span><b>392 MB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Memory at idle <span>smaller is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 1.0%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>4.6 MB</b></li>
+                <li style="--v: 100.0%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span><span class="bar"></span><b>478 MB</b></li>
+              </ul>
+            </figure>
+            <figure>
+              <figcaption>Inbox loads per second, 10 users <span>bigger is better</span></figcaption>
+              <ul>
+                <li class="us" style="--v: 100.0%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>502</b></li>
+                <li style="--v: 3.0%"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span><span class="bar"></span><b>15</b></li>
+              </ul>
+            </figure>
+          </div>
+          <div class="table-wrap" style="margin-top: 2.5rem">
+            <table class="num">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Image download</th><td class="best">7.1 MB</td><td>392 MB</td></tr>
+                <tr><th scope="row">Image unpacked</th><td class="best">17.7 MB</td><td>1.3 GB</td></tr>
+                <tr><th scope="row">Memory at idle</th><td class="best">4.6 MB</td><td>478 MB</td></tr>
+                <tr><th scope="row">Peak memory, 10 users</th><td class="best">17 MB</td><td>720 MB</td></tr>
+                <tr><th scope="row">Message list, 10 users</th><td class="best">502 req/s, 19 ms</td><td>15 req/s, 655 ms</td></tr>
+                <tr><th scope="row">Message list, 50,000 messages</th><td class="best">70 req/s, 138 ms</td><td>6 req/s, 1,705 ms</td></tr>
+                <tr><th scope="row">IMAP connections, 2,000 requests</th><td class="best">10</td><td>2,000</td></tr>
+                <tr><th scope="row">Sign in to inbox shown</th><td class="best">0.86 s</td><td>1.83 s</td></tr>
+                <tr><th scope="row">Open the 50,000-message folder</th><td class="best">0.22 s</td><td>1.35 s</td></tr>
+                <tr><th scope="row">Open a message</th><td class="best">0.32 s</td><td>0.82 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">Afterlogic ran with MySQL 8.4, as in its own compose file; its image and memory figures include MySQL, which it needs. Its own container is 161 MB to download. <a href="https://github.com/stefanpejcic/Golub#benchmarks">Method and scripts</a>. Afterlogic WebMail Lite is a trademark of its owners; this page is not affiliated with the Afterlogic WebMail Lite project.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>Features</h2>
+          <p class="intro">What each client offers out of the box.</p>
+          <div class="table-wrap" style="margin-top: 1.5rem">
+            <table class="compare">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Folders and search</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Rich text and plain text, drafts</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Contacts and groups, vCard</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">OpenPGP encryption</th><td class="yes">Built in, in the browser</td><td class="yes">Built in</td></tr>
+                <tr><th scope="row">Admin panel in the browser</th><td class="no">No, environment variables</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Single sign-on from a control panel</th><td class="yes">Built in</td><td class="some">Through its API</td></tr>
+                <tr><th scope="row">Your own name, logo and colour</th><td class="yes">Three settings</td><td class="some">Admin panel and skins</td></tr>
+                <tr><th scope="row">Phone layout</th><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+                <tr><th scope="row">Languages</th><td>{{languages}}</td><td class="best">Many more</td></tr>
+                <tr><th scope="row">License</th><td>GPL-3.0</td><td>AGPL-3.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <h2>How they are built</h2>
+          <p class="intro">Both are web clients for an existing IMAP and SMTP server. The difference is everything around them.</p>
+          <div class="table-wrap" style="margin-top: 1.5rem">
+            <table class="compare">
+              <thead><tr><th scope="col"></th><th scope="col"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span></th><th scope="col"><span class="app"><img src="/logos/afterlogic.png" alt="" width="20" height="20" />Afterlogic WebMail Lite</span></th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Written in</th><td><span class="tech"><img src="/logos/stack/go.svg" alt="" width="18" height="18" />Go</span> <span class="tech"><img src="/logos/stack/svelte.svg" alt="" width="18" height="18" />Svelte</span></td><td><span class="tech"><img src="/logos/stack/php.svg" alt="" width="18" height="18" />PHP</span> <span class="tech"><img src="/logos/stack/javascript.svg" alt="" width="18" height="18" />JavaScript</span></td></tr>
+                <tr><th scope="row">Runs as</th><td><span class="tech"><img src="/logos/stack/docker.svg" alt="" width="18" height="18" />One binary or container</span></td><td><span class="tech"><img src="/logos/stack/php.svg" alt="" width="18" height="18" />PHP</span> <span class="tech"><img src="/logos/stack/apache.svg" alt="" width="18" height="18" />a web server</span></td></tr>
+                <tr><th scope="row">Database</th><td>None</td><td><span class="tech"><img src="/logos/stack/mysql.svg" alt="" width="18" height="18" />MySQL, required</span></td></tr>
+                <tr><th scope="row">Settings and contacts</th><td>In the user's own mailbox</td><td>In the database</td></tr>
+                <tr><th scope="row">IMAP connections</th><td>One per user, kept open</td><td>A new one per request</td></tr>
+                <tr><th scope="row">Updating</th><td>Replace the container</td><td>Update files and the database</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap split even">
+          <div>
+            <h2>Switching from Afterlogic WebMail Lite</h2>
+            <p class="intro">Mail stays on your IMAP server, so nothing moves. You can run Golub next to Afterlogic WebMail Lite while your users try it.</p>
+          </div>
+          <ol class="steps">
+            <li><strong>Start Golub</strong> with the same IMAP and SMTP server Afterlogic WebMail Lite uses. <a href="/docs/installation/">Installation</a></li>
+            <li><strong>Let users sign in</strong> with the same address and password. Folders and mail are there as they were.</li>
+            <li><strong>Bring contacts over.</strong> Export them from Afterlogic WebMail Lite as vCard and import the file in Golub's address book.</li>
+            <li><strong>Set up identities and signatures</strong> again in Golub's settings; they are saved in the mailbox from then on.</li>
+            <li><strong>Point your panel's webmail link</strong> at Golub, or use <a href="/docs/single-sign-on/">single sign-on</a>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap narrow">
+          <h2>Questions</h2>
+          <details>
+            <summary>Is Golub a drop-in replacement for Afterlogic WebMail Lite?</summary>
+            <p>For reading and writing mail, yes: it talks to the same IMAP and SMTP server and users sign in the same way. Afterlogic WebMail Lite plugins and its admin panel settings do not carry over.</p>
+          </details>
+          <details>
+            <summary>Can Golub and Afterlogic WebMail Lite run on the same server?</summary>
+            <p>Yes. Both are only clients of your mail server, so they can run side by side on different addresses or ports while you compare them.</p>
+          </details>
+          <details>
+            <summary>Will users lose mail or folders when switching?</summary>
+            <p>No. Mail and folders live on the IMAP server and both clients show the same mailbox. Only Afterlogic WebMail Lite's own settings and contacts stay in its database; contacts can be exported as vCard.</p>
+          </details>
+          <details>
+            <summary>Why is Golub so much smaller and faster?</summary>
+            <p>It is one Go binary with no PHP runtime, web server or database, and it keeps each user's IMAP connection open instead of logging in again on every request.</p>
+          </details>
+        </div>
+      </section>
