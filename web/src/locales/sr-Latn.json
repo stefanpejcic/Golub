@@ -469,5 +469,10 @@
   "pgp.no_server_attachments": "Prilozi preuzeti iz druge poruke ne mogu se šifrovati ni potpisati. Ponovo priložite fajlove.",
   "errors.pgp.invalid_key": "Taj ključ nije moguće sačuvati.",
   "errors.compose.pgp_draft": "Šifrovane poruke se ne čuvaju kao nacrti.",
-  "errors.compose.pgp_attachments": "Prilozi preuzeti iz druge poruke ne mogu se šifrovati ni potpisati."
+  "errors.compose.pgp_attachments": "Prilozi preuzeti iz druge poruke ne mogu se šifrovati ni potpisati.",
+  "demo.badge": "Demo",
+  "demo.note": "Ništa se ne šalje. Izmene ostaju u ovom pregledaču.",
+  "demo.reset": "Resetuj demo",
+  "demo.login_hint": "Ovo je demo: prijavite se sa bilo kojom adresom i lozinkom.",
+  "demo.unsupported": "Demo traži pregledač sa service worker podrškom preko HTTPS-a. Otvorite ga u običnom (ne privatnom) prozoru aktuelnog Chrome-a, Firefox-a, Safari-ja ili Edge-a."
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { api } from './api';
+import { DEFAULTS } from './settings-defaults';
 
 export interface Identity {
   id: string;
@@ -47,31 +48,7 @@ export interface Settings {
   responses: Response[];
 }
 
-export const DEFAULTS: Settings = {
-  pageSize: 50,
-  sortBy: 'date',
-  sortDesc: true,
-  threads: false,
-  prettyDates: true,
-  refreshInterval: 60,
-  markRead: 'immediately',
-  markReadDelay: 3,
-  preferPlain: false,
-  darkMessages: true,
-  remoteImages: 'ask',
-  showAddresses: true,
-  composeHtml: true,
-  replyPosition: 'above',
-  forwardMode: 'inline',
-  signatureOnReply: true,
-  spellCheck: true,
-  collectRecipients: true,
-  draftAutosave: 60,
-  deleteMode: 'trash',
-  emptyTrashOnLogout: false,
-  identities: [],
-  responses: [],
-};
+export { DEFAULTS };
 
 const state = $state({ value: { ...DEFAULTS } as Settings, loaded: false });
 

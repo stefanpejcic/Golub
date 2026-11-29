@@ -13,8 +13,9 @@
 
   const t = $derived(i18n.t);
 
-  let email = $state('');
-  let password = $state('');
+  const demo = import.meta.env.MODE === 'demo';
+  let email = $state(demo ? 'alex@golub.example' : '');
+  let password = $state(demo ? 'demo' : '');
   let busy = $state(false);
   let hideEyes = $state(false);
   let error = $state(takeUrlError());
@@ -67,6 +68,9 @@
     </div>
     <form class="card" onsubmit={submit} data-testid="login-form">
       <h1>{t('login.title')}</h1>
+      {#if demo}
+        <p class="demo-hint" data-testid="demo-hint">{t('demo.login_hint')}</p>
+      {/if}
       {#if error}
         <p class="error" role="alert" data-testid="login-error">{errorMessage(t, error)}</p>
       {/if}
@@ -183,6 +187,11 @@
   .error {
     margin: 0;
     color: var(--color-danger);
+  }
+  .demo-hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
   }
   footer {
     display: flex;

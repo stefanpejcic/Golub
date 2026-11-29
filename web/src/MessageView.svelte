@@ -113,6 +113,19 @@
   const query = $derived(m ? `folder=${encodeURIComponent(m.folder)}&uid=${m.uid}` : '');
   const bodyUrl = $derived(`/api/message/body?${query}${showImages ? '&images=1' : ''}${darkView ? '&dark=1' : ''}`);
 
+  // the demo's service worker never sees a sandboxed frame's request, so the page fetches the body and hands it over
+  const demo = import.meta.env.MODE === 'demo';
+  let demoDoc = $state('');
+  $effect(() => {
+    if (!demo || !asHtml) return;
+    const url = bodyUrl;
+    fetch(url)
+      .then((r) => r.text())
+      .then((doc) => {
+        if (url === bodyUrl) demoDoc = doc;
+      });
+  });
+
   const targets = $derived(
     mail.folders.filter((f) => f.selectable && f.name !== mail.folder),
   );
@@ -436,7 +449,8 @@
       <iframe
         onload={() => onloaded?.()}
         title={t('message.body')}
-        src={bodyUrl}
+        src={demo ? undefined : bodyUrl}
+        srcdoc={demo ? demoDoc : undefined}
         sandbox="allow-popups allow-popups-to-escape-sandbox"
         referrerpolicy="no-referrer"
         data-testid="message-body"

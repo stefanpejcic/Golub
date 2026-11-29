@@ -455,5 +455,10 @@
   "pgp.no_server_attachments": "Attachments taken from another message cannot be encrypted or signed. Attach the files again.",
   "errors.pgp.invalid_key": "That key could not be saved.",
   "errors.compose.pgp_draft": "Encrypted messages are not saved as drafts.",
-  "errors.compose.pgp_attachments": "Attachments taken from another message cannot be encrypted or signed."
+  "errors.compose.pgp_attachments": "Attachments taken from another message cannot be encrypted or signed.",
+  "demo.badge": "Demo",
+  "demo.note": "Nothing is sent. Your changes stay in this browser.",
+  "demo.reset": "Reset demo",
+  "demo.login_hint": "This is a demo: any email address and password will sign you in.",
+  "demo.unsupported": "The demo needs a browser with service workers over HTTPS. Open it in a normal (not private) window of a current Chrome, Firefox, Safari or Edge."
 }
