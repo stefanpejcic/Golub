@@ -38,6 +38,8 @@
   <p class="muted">
     {t('about.license')}
     <a href="https://github.com/stefanpejcic/Golub" target="_blank" rel="noopener noreferrer">{t('about.source')}</a>
+    ·
+    <a href="https://golubmail.com" target="_blank" rel="noopener noreferrer" data-testid="about-website">{t('about.website')}</a>
   </p>
   <h3>{t('about.credits')}</h3>
   <ul>

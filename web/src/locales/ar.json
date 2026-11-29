@@ -73,6 +73,7 @@
   "about.copyright": "© {year} ستيفان بيتشيتش والمساهمون.",
   "about.license": "برنامج حر بموجب رخصة GNU GPL الإصدار 3 أو أحدث.",
   "about.source": "الشيفرة المصدرية",
+  "about.website": "الموقع الإلكتروني",
   "about.credits": "بُني باستخدام",
   "message.none_selected": "اختر رسالة لقراءتها.",
   "actions.label": "إجراءات الرسالة",

@@ -61,6 +61,7 @@
   "about.copyright": "© {year} Stefan Pejčić and contributors.",
   "about.license": "Free software under the GNU GPL v3 or later.",
   "about.source": "Source code",
+  "about.website": "Website",
   "about.credits": "Built with",
   "message.none_selected": "Select a message to read it.",
   "actions.label": "Message actions",

@@ -61,6 +61,7 @@
   "about.copyright": "© {year} Stefan Pejčić och bidragsgivare.",
   "about.license": "Fri programvara under GNU GPL v3 eller senare.",
   "about.source": "Källkod",
+  "about.website": "Webbplats",
   "about.credits": "Byggd med",
   "message.none_selected": "Välj ett meddelande för att läsa det.",
   "actions.label": "Meddelandeåtgärder",
