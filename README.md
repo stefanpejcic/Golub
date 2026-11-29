@@ -110,7 +110,7 @@ Webmail sees everything a person writes and reads, so Golub is built to keep as 
 - Settings, contacts and signatures live on the IMAP server in the user's own mailbox, so they move with the account when it is migrated to another server
 - Single sign-on from a control panel with a signed, single-use token
 - Branding with your own name, logo and accent colour
-- English, Serbian (Latin) and Arabic, with right-to-left support and more languages easy to add
+- English, Serbian (Latin), Arabic and Swedish, with right-to-left support and more languages easy to add
 
 ## Benchmarks
 
@@ -195,7 +195,7 @@ All settings come from environment variables and are checked at startup; a wrong
 | `GOLUB_TRUST_PROXY` | | Comma-separated CIDRs allowed to set `X-Forwarded-*`. |
 | `GOLUB_SSO_SECRET` | | Enables single sign-on. At least 32 characters. |
 | `GOLUB_MASTER_USER`, `GOLUB_MASTER_PASSWORD` | | Dovecot master user, required with SSO. |
-| `GOLUB_DEFAULT_LOCALE` | `en` | `en`, `sr-Latn` or `ar`. |
+| `GOLUB_DEFAULT_LOCALE` | `en` | `en`, `sr-Latn`, `ar` or `sv`. |
 | `GOLUB_DEFAULT_THEME` | `system` | `system`, `light` or `dark`. |
 | `GOLUB_BRAND_NAME` | `Golub` | Shown in the tab title and on the login page. |
 | `GOLUB_BRAND_LOGO` | | Path to a `.png`, `.jpg`, `.svg` or `.webp` logo, up to 512 KB. |
@@ -243,7 +243,7 @@ Golub follows [semantic versioning](https://semver.org). `VERSION` holds the nex
 
 ## Translations
 
-Golub ships in English, Serbian (Latin) and Arabic. Arabic switches the whole interface to right to left; message text picks its own direction in every language.
+Golub ships in English, Serbian (Latin), Arabic and Swedish. Arabic switches the whole interface to right to left; message text picks its own direction in every language.
 
 Each language is one JSON file in [`web/src/locales`](web/src/locales), keyed by message id, with English (`en.json`) as the source:
 
@@ -293,7 +293,7 @@ Yes, with [single sign-on](#single-sign-on): the host app signs a short-lived to
 Yes. The interface adapts to small screens and supports swipe gestures. There is no separate app to install.
 
 **Which languages does Golub support?**
-English, Serbian (Latin) and Arabic with right-to-left layout. New languages are one JSON file each; see [Translations](#translations).
+English, Serbian (Latin), Swedish, and Arabic with right-to-left layout. New languages are one JSON file each; see [Translations](#translations).
 
 **Is Golub free?**
 Yes. It is open source under GPL-3.0-or-later, with no paid edition and no telemetry.

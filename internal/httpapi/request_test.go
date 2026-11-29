@@ -11,3 +11,11 @@ func TestSupportedLocaleArabic(t *testing.T) {
 		}
 	}
 }
+
+func TestSupportedLocaleSwedish(t *testing.T) {
+	for in, want := range map[string]string{"sv": "sv", "sv-SE": "sv", "sv_FI": "sv"} {
+		if got := supportedLocale(in); got != want {
+			t.Errorf("%s: %q", in, got)
+		}
+	}
+}

@@ -413,6 +413,7 @@
   "message.view_dark": "Tamni prikaz",
   "message.view_light": "Svetli prikaz",
   "language.ar": "العربية",
+  "language.sv": "Svenska",
   "settings.section.pgp": "Šifrovanje (PGP)",
   "pgp.intro": "Šifrujte i potpisujte poštu pomoću OpenPGP-a. Ključevi se koriste samo u vašem pregledaču; privatni ključ se čuva u vašem sandučetu, zaštićen vašom lozinkom, i server ga nikada ne može pročitati.",
   "pgp.own": "Vaši ključevi",
