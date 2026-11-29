@@ -18,7 +18,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url(/images/hero-waves.png) center 12rem / 100% auto no-repeat;
+    background: url(/images/hero-waves-flow.svg) center 12rem / 100% auto no-repeat;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-theme='system'] .b-hero::before {
@@ -36,10 +36,16 @@
     text-wrap: balance;
     margin-block-end: 1.25rem;
   }
+  /* a soft, see-through backing keeps the text readable over the moving envelopes; the negative margin keeps it aligned with the title */
   .b-hero .lead {
     color: var(--ink-muted);
     font-size: 1.2rem;
     max-inline-size: 46rem;
+    padding: 0.35rem 0.75rem;
+    margin-inline-start: -0.75rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-bg) 30%, transparent);
+    backdrop-filter: blur(2px);
   }
   .b-top {
     display: grid;

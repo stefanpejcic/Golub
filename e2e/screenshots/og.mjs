@@ -13,7 +13,7 @@ const inline = (p, type) => `data:${type};base64,${readFileSync(new URL(p, repo)
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family: Inter; font-weight: 100 900; src: url(${file('web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; overflow: hidden; background: #fff url(${inline('site/images/hero-waves.png', 'image/png')}) center 330px / 1500px auto no-repeat; color: #0d0d0d; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; position: relative; }
+body { width: 1200px; height: 630px; overflow: hidden; background: #fff url(${inline('site/images/hero-waves.svg', 'image/svg+xml')}) center 330px / 1500px auto no-repeat; color: #0d0d0d; font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; position: relative; }
 .band { position: absolute; inset: 0 0 auto; height: 8px; background: linear-gradient(135deg, #00add8 0 20%, #34d399 20% 40%, #a78bfa 40% 60%, #f97316 60% 80%, #facc15 80% 100%); }
 .copy { position: absolute; left: 72px; top: 72px; width: 520px; }
 .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }

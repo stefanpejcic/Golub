@@ -687,7 +687,7 @@ a.b-stat:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url(/images/hero-waves.png) center 55% / 100% auto no-repeat;
+  background: url(/images/hero-waves.svg) center 55% / 100% auto no-repeat;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] .waves::before {
