@@ -69,25 +69,59 @@ if (box) {
   box.querySelector('[data-close]').addEventListener('click', () => box.close());
 }
 
-// home page screenshot slider: tabs, arrows and a slow autoplay that stops once someone takes over
+// home page screenshot slider: tabs, arrows and a slow autoplay. Hovering pauses it and leaving resumes it,
+// also after picking a screenshot by hand, which starts the wait for the next one again
 const slider = document.querySelector('[data-slider]');
 if (slider) {
   const slides = [...slider.querySelectorAll('[data-slide]')];
   const tabs = [...slider.querySelectorAll('[data-go]')];
+  const every = 6000;
   let current = 0;
-  let timer;
-  const show = (i) => {
+  let timer = 0;
+  let left = every;
+  let since = 0;
+  let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = false;
+
+  const run = () => {
+    clearTimeout(timer);
+    if (!auto || paused) return;
+    since = performance.now();
+    timer = setTimeout(() => show(current + 1, true), left);
+  };
+  const show = (i, next) => {
     current = (i + slides.length) % slides.length;
     slides.forEach((s, n) => (s.hidden = n !== current));
     tabs.forEach((t, n) => t.setAttribute('aria-selected', String(n === current)));
+    if (!next || !auto) return;
+    // restart the line that fills up under the open tab
+    left = every;
+    slider.classList.remove('playing');
+    void slider.offsetWidth;
+    slider.classList.add('playing');
+    run();
   };
-  const stop = () => clearInterval(timer);
-  for (const t of tabs) t.addEventListener('click', () => (stop(), show(Number(t.dataset.go))));
-  for (const b of slider.querySelectorAll('[data-step]')) b.addEventListener('click', () => (stop(), show(current + Number(b.dataset.step))));
+  // a screenshot picked by hand gets the full time before the slider moves on
+  const pick = (i) => show(i, true);
+  const pause = () => {
+    if (!auto || paused) return;
+    paused = true;
+    clearTimeout(timer);
+    left = Math.max(0, left - (performance.now() - since));
+    slider.classList.add('paused');
+  };
+  const resume = () => {
+    if (!auto || !paused) return;
+    paused = false;
+    slider.classList.remove('paused');
+    run();
+  };
+
+  for (const t of tabs) t.addEventListener('click', () => pick(Number(t.dataset.go)));
+  for (const b of slider.querySelectorAll('[data-step]')) b.addEventListener('click', () => pick(current + Number(b.dataset.step)));
   slider.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      stop();
-      show(current + (e.key === 'ArrowRight' ? 1 : -1));
+      pick(current + (e.key === 'ArrowRight' ? 1 : -1));
     }
   });
   // a horizontal swipe on the screenshot moves to the next or previous one; vertical moves still scroll the page
@@ -105,16 +139,18 @@ if (slider) {
     const dy = e.clientY - startY;
     startX = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-      stop();
-      show(current + (dx < 0 ? 1 : -1));
+      pick(current + (dx < 0 ? 1 : -1));
     }
   });
   area.addEventListener('pointercancel', () => (startX = null));
   area.addEventListener('dragstart', (e) => e.preventDefault());
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    timer = setInterval(() => show(current + 1), 6000);
-    slider.addEventListener('pointerenter', stop, { once: true });
-    slider.addEventListener('focusin', stop, { once: true });
+  if (auto) {
+    slider.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pause());
+    slider.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && resume());
+    slider.addEventListener('focusin', pause);
+    slider.addEventListener('focusout', (e) => !slider.contains(e.relatedTarget) && resume());
+    slider.classList.add('playing');
+    run();
   }
 }
 

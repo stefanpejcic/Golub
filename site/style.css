@@ -1598,6 +1598,53 @@ main:has(.notfound){
   color: #0d0d0d;
   background: #ffffff;
 }
+/* each tab has a colour of the band above the header; the open one is underlined like the menu,
+   and while the slider plays the line fills up until the next screenshot */
+.b-stage .slider-tabs button {
+  --c: #00add8;
+  position: relative;
+}
+.b-stage .slider-tabs button:nth-child(5n + 2) {
+  --c: #34d399;
+}
+.b-stage .slider-tabs button:nth-child(5n + 3) {
+  --c: #a78bfa;
+}
+.b-stage .slider-tabs button:nth-child(5n + 4) {
+  --c: #f97316;
+}
+.b-stage .slider-tabs button:nth-child(5n + 5) {
+  --c: #facc15;
+}
+.b-stage .slider-tabs button::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0.2rem;
+  block-size: 2px;
+  background: var(--c);
+  transform: skewX(-30deg) scaleX(0);
+  transform-origin: left;
+  transition: transform 0.15s ease;
+}
+[dir='rtl'] .b-stage .slider-tabs button::after {
+  transform-origin: right;
+}
+.b-stage .slider-tabs button:hover::after,
+.b-stage .slider-tabs button[aria-selected='true']::after {
+  transform: skewX(-30deg) scaleX(1);
+}
+.slider.playing .slider-tabs button[aria-selected='true']::after {
+  animation: b-tab-fill var(--slide-time, 6s) linear both;
+}
+.slider.paused .slider-tabs button[aria-selected='true']::after {
+  animation-play-state: paused;
+}
+@keyframes b-tab-fill {
+  from {
+    transform: skewX(-30deg) scaleX(0);
+  }
+}
 .b-stage .slider-arrows {
   display: none;
 }
