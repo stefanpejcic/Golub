@@ -16,7 +16,7 @@
 
   async function change(e: Event) {
     const name = (e.currentTarget as HTMLSelectElement).value;
-    if (route.compose || route.settingsSection) {
+    if (route.compose || route.settingsSection || route.contacts) {
       if (await route.go(folderPath(name))) mail.open(name, 1, { replace: true });
       return;
     }

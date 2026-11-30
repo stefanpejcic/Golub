@@ -78,3 +78,12 @@ test('sending collects new recipients for suggestions', async ({ page }) => {
   await page.getByTestId('group-collected').click();
   await expect(page.getByTestId('collected').filter({ hasText: to })).toBeVisible();
 });
+
+test('a folder clicked on the contacts page opens that folder', async ({ page }) => {
+  await signIn(page);
+  await page.getByTestId('contacts-open').click();
+  await expect(page).toHaveURL(/\/contacts$/);
+  await page.locator('[data-testid=folder][data-folder=Sent]').click();
+  await expect(page).toHaveURL(/\/mail\/Sent$/);
+  await expect(page.getByTestId('contact-new')).toHaveCount(0);
+});
