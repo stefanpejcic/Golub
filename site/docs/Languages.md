@@ -1,5 +1,7 @@
 # Languages and translations
 
+<!-- description: The languages Golub's interface is available in, how users choose one, right-to-left support, and how to fix a translation or add a new language. -->
+
 Golub is available in:
 
 | Language | Code |

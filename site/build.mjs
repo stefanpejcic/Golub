@@ -211,12 +211,14 @@ function docPages() {
       const name = f.slice(0, -3);
       const md = readFileSync(join(docsDir, f), 'utf8');
       const title = (/^#\s+(.+)$/m.exec(md)?.[1] ?? name).trim();
-      const body = md.replace(/^#\s+.+\n+/m, '');
+      // <!-- description: ... --> sets the search snippet when the first paragraph is only a lead-in; GitHub doesn't show it
+      const given = /^<!--\s*description:\s*([\s\S]+?)\s*-->\n*/m.exec(md);
+      const body = md.replace(/^#\s+.+\n+/m, '').replace(/^<!--\s*description:[\s\S]+?-->\n*/m, '');
       const lead = /^(?!!\[|#|-|\||```)(.+)$/m.exec(body)?.[1] ?? '';
       const text = lead.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '');
       // search snippets stay under about 160 characters: the first sentence, or the first words of it
       const first = /^.+?[.!?](\s|$)/.exec(text)?.[0].trim() ?? text;
-      const description = first.length <= 160 ? first : first.slice(0, 157).replace(/\s+\S*$/, '') + '…';
+      const description = given ? given[1].replace(/\s+/g, ' ') : first.length <= 160 ? first : first.slice(0, 157).replace(/\s+\S*$/, '') + '…';
       return { name, slug: docSlug(name), title: name === 'Home' ? 'Documentation' : title, description, html: renderDoc(body) };
     });
 }

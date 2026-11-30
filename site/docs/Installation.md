@@ -1,5 +1,7 @@
 # Installation
 
+<!-- description: Install Golub with Docker Compose: the container image and its tags, what you need, HTTPS behind a reverse proxy, and checking that it runs. -->
+
 Golub is published as a container image for `linux/amd64` and `linux/arm64`:
 
 ```

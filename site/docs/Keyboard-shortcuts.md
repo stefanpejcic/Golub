@@ -1,5 +1,7 @@
 # Keyboard shortcuts
 
+<!-- description: Every Golub keyboard shortcut for the message list, selected messages, composing and settings, with the Mac equivalents. -->
+
 On a Mac, use **⌘** where this page says **Ctrl**. Shortcuts are off while you type in a field.
 
 ## Message list

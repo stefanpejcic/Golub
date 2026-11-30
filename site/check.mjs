@@ -37,7 +37,13 @@ for (const f of files) {
 
   for (const m of html.matchAll(/\{\{[a-z-]+\}\}/g)) note(`placeholder left: ${m[0]}`);
   if (!/<title>[^<]+<\/title>/.test(html)) note('no title');
-  if (!f.endsWith('404.html') && !/<meta name="description" content="[^"]+"/.test(html)) note('no description');
+  const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '';
+  if (!f.endsWith('404.html')) {
+    // a description is the search snippet and the llms.txt line, so a lead-in like "Start with the logs:" is not one
+    if (!description) note('no description');
+    else if (description.length < 50 || description.length > 160 || /:$/.test(description))
+      note(`weak description (${description.length} chars; 50 to 160, not ending in a colon): ${description}`);
+  }
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1) note(`${h1} h1 elements`);
 

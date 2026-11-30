@@ -1,5 +1,7 @@
 # Configuration
 
+<!-- description: Every Golub environment variable: mail server, web server, sessions, single sign-on, defaults for new users, branding and logging, with a complete example. -->
+
 Golub is configured only with environment variables. They are all checked at startup; if one is wrong or missing, Golub exits and names the variable, for example:
 
 ```

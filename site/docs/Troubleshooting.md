@@ -1,5 +1,7 @@
 # Troubleshooting
 
+<!-- description: Fixes for common Golub problems: startup errors, an unreachable mail server, failed sign-in, single sign-on, sending, and sessions lost on restart. -->
+
 Start with the logs:
 
 ```
