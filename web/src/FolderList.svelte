@@ -72,7 +72,7 @@
             data-testid="folder"
             data-folder={f.name}
           >
-            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <svg class="icon" data-special={f.special} viewBox="0 0 16 16" aria-hidden="true">
               {#if f.special === 'inbox'}
                 <path d="M2 9.5 3.8 3.4a1 1 0 0 1 1-.9h6.4a1 1 0 0 1 1 .9L14 9.5V13a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 2 13Z" /><path
                   d="M2 9.5h3.5l1 1.5h3l1-1.5H14"
@@ -161,7 +161,24 @@
   .group .icon {
     color: var(--color-text-muted);
   }
-  a[aria-current='page'] .icon {
+  /* each special folder keeps its colour from golubmail.com, so the list reads at a glance */
+  a .icon[data-special='inbox'] {
+    color: var(--color-folder-inbox);
+  }
+  a .icon[data-special='sent'] {
+    color: var(--color-folder-sent);
+  }
+  a .icon[data-special='drafts'] {
+    color: var(--color-folder-drafts);
+  }
+  a .icon[data-special='archive'] {
+    color: var(--color-folder-archive);
+  }
+  a .icon[data-special='junk'] {
+    color: var(--color-folder-junk);
+  }
+  a[aria-current='page'] .icon:not([data-special]),
+  a[aria-current='page'] .icon[data-special='trash'] {
     color: var(--color-text);
   }
   .name {

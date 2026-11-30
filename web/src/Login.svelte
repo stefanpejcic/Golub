@@ -130,7 +130,13 @@
     display: flex;
     flex-direction: column;
     min-block-size: 100vh;
-    background: var(--color-surface);
+    box-sizing: border-box;
+    border-block-start: 3px solid transparent;
+    border-image: var(--band) 1;
+    /* a soft glow of the accent behind the card, like the hero on golubmail.com */
+    background:
+      radial-gradient(40rem 24rem at 50% 40%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
+      var(--color-surface);
   }
   main {
     flex: 1;
@@ -162,8 +168,9 @@
   }
   h1 {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1.375rem;
     font-weight: 600;
+    letter-spacing: -0.02em;
   }
   label {
     display: flex;

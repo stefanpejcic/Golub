@@ -244,6 +244,10 @@
 
 <style>
   .mailbox {
+    /* the colour band along the top of golubmail.com */
+    border-block-start: 3px solid transparent;
+    border-image: var(--band) 1;
+    box-sizing: border-box;
     display: grid;
     grid-template-columns: var(--columns, fit-content(28rem) minmax(20rem, 26rem) minmax(0, 1fr));
     block-size: 100vh;

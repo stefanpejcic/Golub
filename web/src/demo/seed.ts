@@ -52,10 +52,11 @@ interface Spec {
 }
 
 const welcomeHtml = `<div style="max-width:560px;margin:0 auto;font-family:system-ui,sans-serif;color:#1b1f24">
-<div style="background:#2f6fde;color:#fff;border-radius:12px 12px 0 0;padding:28px 28px 22px">
-<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85">Demo mailbox</div>
+<div style="background:#00384a;color:#fff;border-radius:12px 12px 0 0;padding:28px 28px 22px">
+<div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7fd8ee">Demo mailbox</div>
 <h1 style="margin:6px 0 0;font-size:26px">Welcome to Golub</h1>
 </div>
+<div style="height:5px;background:linear-gradient(90deg,#00add8 0 20%,#34d399 20% 40%,#a78bfa 40% 60%,#f97316 60% 80%,#facc15 80% 100%)"></div>
 <div style="border:1px solid #d5d8de;border-top:0;border-radius:0 0 12px 12px;padding:22px 28px">
 <p>This is a live copy of the Golub interface running entirely in your browser. Nothing here is sent anywhere, and every change you make stays on this device.</p>
 <p style="margin-bottom:6px"><strong>Things to try</strong></p>
