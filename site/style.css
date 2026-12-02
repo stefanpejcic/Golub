@@ -2148,6 +2148,32 @@ a.b-card {
   .b-stage [data-wide-only] {
     display: none;
   }
+  /* the version, licence and image link share one line, without "Free software" */
+  .b-facts {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    /* small enough for the one line to fit on a 320 px phone */
+    font-size: min(0.8rem, calc((100vw - 3.5rem) / 29));
+    white-space: nowrap;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  .b-facts > * + *::before {
+    content: '·';
+    margin-inline-end: 0.4rem;
+    color: var(--ink-muted);
+  }
+  .b-facts .b-wide {
+    display: none;
+  }
+  .b-facts .b-image {
+    gap: 0.3rem;
+  }
+  .b-facts .b-image img {
+    inline-size: 15px;
+    block-size: 15px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .b-hero::before {
