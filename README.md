@@ -179,6 +179,21 @@ More ways to install, the image tags and how to check the signature are on [golu
 
 Every CI build is scanned with [Trivy](https://trivy.dev) and fails on a high or critical vulnerability that has a fix.
 
+## Control panels
+
+**cPanel & WHM.** A plugin puts Golub in cPanel webmail next to Roundcube. Users open it the same way, already signed in with their cPanel session, on the webmail port and without a separate login. Administrators change its settings and update it in WHM under Plugins > Golub Webmail, and WHM's Service Manager keeps it running. Install it as root from the release archive:
+
+```
+curl -fsSLO https://github.com/stefanpejcic/Golub/releases/latest/download/golub-linux-amd64.tar.gz
+tar xzf golub-linux-amd64.tar.gz && sh cpanel/install.sh
+```
+
+See [cPanel](https://golubmail.com/docs/cpanel/) in the documentation.
+
+**OpenPanel.** [OpenPanel](https://openpanel.com) ships Golub as a webmail client. Switch to it in OpenAdmin under Emails > Settings > Webmail client, or with `opencli email-webmail client golub`; the webmail domain is set in the same place. See [OpenPanel](https://golubmail.com/docs/openpanel/) in the documentation.
+
+**Other panels** can sign their users in with [single sign-on](#single-sign-on).
+
 ## Configuration
 
 All settings come from environment variables and are checked at startup; a wrong value stops Golub with a message naming the variable.
@@ -208,7 +223,7 @@ All settings come from environment variables and are checked at startup; a wrong
 
 ## Single sign-on
 
-A control panel can log its users straight into their mailbox. Set `GOLUB_SSO_SECRET` and a Dovecot master user (`GOLUB_MASTER_USER`, `GOLUB_MASTER_PASSWORD`; in docker-mailserver this is `config/dovecot-masters.cf`). The panel then signs a short-lived token and redirects the browser to `/sso?token=...`.
+A control panel can log its users straight into their mailbox. Set `GOLUB_SSO_SECRET` and a Dovecot master user (`GOLUB_MASTER_USER`, `GOLUB_MASTER_PASSWORD`; in docker-mailserver this is `config/dovecot-masters.cf`). The panel then signs a short-lived token and redirects the browser to `/sso?token=...`. A panel that has the mailbox login itself can put it in the token, encrypted, and needs no master user; see [Single sign-on](https://golubmail.com/docs/single-sign-on/).
 
 The token is `base64url(payload) + "." + base64url(HMAC-SHA256(secret, payload))`, where the payload is:
 
@@ -285,7 +300,7 @@ Any server that speaks IMAP and SMTP submission. It is built and tested against 
 No. Sessions live in an encrypted cookie, and settings, contacts and signatures are stored in the user's own mailbox in hidden IMAP folders.
 
 **How do I install Golub?**
-Run the `ghcr.io/stefanpejcic/golub` Docker image with your IMAP host and a secret key, as in [Quick start](#quick-start). Images are published for amd64 and arm64. Step-by-step guides are in the [documentation](https://golubmail.com/docs/installation/).
+Run the `ghcr.io/stefanpejcic/golub` Docker image with your IMAP host and a secret key, as in [Quick start](#quick-start). Images are published for amd64 and arm64. On cPanel, install the plugin; on OpenPanel, switch the webmail client to Golub (see [Control panels](#control-panels)). Step-by-step guides are in the [documentation](https://golubmail.com/docs/installation/).
 
 **Does Golub support PGP encryption?**
 Yes. OpenPGP encryption, decryption and signatures run in the browser and work with Thunderbird, Mailvelope and other PGP/MIME clients.
