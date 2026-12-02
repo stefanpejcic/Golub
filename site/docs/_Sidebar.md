@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [Single sign-on](Single-sign-on)
+- [cPanel](cPanel)
 - [Branding](Branding)
 - [Updating](Updating)
 - [Troubleshooting](Troubleshooting)

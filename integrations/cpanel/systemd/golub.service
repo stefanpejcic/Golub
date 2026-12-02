@@ -1,0 +1,29 @@
+[Unit]
+Description=Golub webmail
+Documentation=https://golubmail.com/docs/cPanel
+After=network-online.target dovecot.service exim.service
+Wants=network-online.target
+
+[Service]
+User=golub
+Group=golub
+EnvironmentFile=/etc/golub.env
+ExecStart=/usr/local/golub/golub
+Restart=on-failure
+RestartSec=2
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

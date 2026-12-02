@@ -1,0 +1,95 @@
+<!-- golub-webmail: installed by Golub's integrations/cpanel/install.sh -->
+<style>
+  .golub-client-row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+  .golub-client-row > .panel { flex: 0 1 auto; height: 250px; max-width: 100%; margin-bottom: 0; }
+  .golub-client-row .golub-logo { padding: 20px; width: 100%; height: calc(100% - 60px); line-height: 150px; text-align: center; background: transparent; border: 0; }
+  .golub-client-row .golub-logo img { max-height: 100%; max-width: 100%; vertical-align: middle; }
+  .golub-client-row .panel-footer { font-size: 14px; height: 60px; }
+  html[dir="ltr"] .golub-client-row .panel-footer .btn { margin-right: 10px; }
+  html[dir="rtl"] .golub-client-row .panel-footer .btn { margin-left: 10px; }
+  html[dir="ltr"] .golub-client-row .panel-footer label { margin-left: 5px; }
+  html[dir="rtl"] .golub-client-row .panel-footer label { margin-right: 5px; }
+</style>
+<script>
+// Shows every webmail app as its own panel, side by side, instead of one active app plus a dock.
+document.addEventListener("DOMContentLoaded", function () {
+    var nv = window.NVData || {};
+    var clients = nv.mail_clients || {};
+    var ids = Object.keys(clients).sort(function (a, b) {
+        return a === "roundcube" ? -1 : b === "roundcube" ? 1 : a.localeCompare(b);
+    });
+    var active = document.getElementById("activeClientContainer");
+    if (!active || ids.length < 2) {
+        return;
+    }
+    var column = document.getElementById("clientColumn");
+    var dock = column.querySelector(".clientDock");
+    if (dock) {
+        dock.previousElementSibling.style.display = "none";
+        dock.style.display = "none";
+    }
+    // Each app gets the size cPanel gives its one active app, so they sit side by side as Roundcube and Horde did.
+    var width = active.getBoundingClientRect().width;
+    active.style.display = "none";
+    column.classList.remove("col-md-5");
+    column.classList.add("col-md-12");
+
+    var row = document.createElement("div");
+    row.className = "golub-client-row";
+    active.parentNode.insertBefore(row, active);
+
+    var boxes = {};
+    // Saved the way cPanel's own page saves it; cPanel then opens that app right after login.
+    function setDefault(id, on) {
+        var value = on ? id : "";
+        window.SetNvData("default_webmail_app", value, function () {
+            nv.default_webmail_app = value;
+            ids.forEach(function (other) { boxes[other].checked = other === value; });
+        });
+    }
+
+    ids.forEach(function (id) {
+        var c = clients[id];
+        var open = function () { window.location = c.url; };
+        var panel = document.createElement("div");
+        panel.className = "panel panel-default";
+        panel.id = "webmailClient-" + id;
+        panel.style.width = width + "px";
+
+        var logo = document.createElement("button");
+        logo.type = "button";
+        logo.className = "panel-body golub-logo";
+        logo.title = c.displayname;
+        logo.addEventListener("click", open);
+        var img = document.createElement("img");
+        img.src = c.icon;
+        img.alt = c.displayname;
+        logo.appendChild(img);
+
+        var footer = document.createElement("div");
+        footer.className = "panel-footer";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-primary";
+        btn.textContent = document.getElementById("launchActiveButton").textContent;
+        btn.setAttribute("aria-label", c.displayname);
+        btn.addEventListener("click", open);
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.id = "setDefault-" + id;
+        box.checked = nv.default_webmail_app === id;
+        box.addEventListener("click", function () { setDefault(id, box.checked); });
+        boxes[id] = box;
+        var label = document.createElement("label");
+        label.htmlFor = box.id;
+        label.textContent = document.querySelector("label[for=setActiveAsDefault]").textContent;
+
+        footer.appendChild(btn);
+        footer.appendChild(box);
+        footer.appendChild(label);
+        panel.appendChild(logo);
+        panel.appendChild(footer);
+        row.appendChild(panel);
+    });
+});
+</script>

@@ -8,6 +8,8 @@ Golub is configured only with environment variables. They are all checked at sta
 GOLUB_SECRET_KEY: must decode to 32 bytes, got 9
 ```
 
+To check settings without starting Golub, run `golub -check`. It prints `configuration ok` or names the variable that is wrong, and exits with status 1 if one is.
+
 ## Required
 
 | Variable | Description |
@@ -54,10 +56,16 @@ The session lives only in an encrypted cookie. There is no session store on the 
 | Variable | Default | Description |
 |---|---|---|
 | `GOLUB_SSO_SECRET` | | Shared secret for SSO tokens, at least 32 characters. Setting it turns SSO on. |
-| `GOLUB_MASTER_USER` | | Dovecot master user name. Required with SSO. |
-| `GOLUB_MASTER_PASSWORD` | | Dovecot master user password. Required with SSO. |
+| `GOLUB_MASTER_USER` | | Dovecot master user name, for tokens that carry only the address. Not needed when every token carries the mailbox login. |
+| `GOLUB_MASTER_PASSWORD` | | Dovecot master user password. Set with `GOLUB_MASTER_USER`. |
 
 How it works and how to create tokens: [Single sign-on](Single-sign-on).
+
+## Control panels
+
+| Variable | Default | Description |
+|---|---|---|
+| `GOLUB_EMBED_SECRET` | | Shared secret, at least 32 characters, for a control panel that serves Golub under its own session and passes each request on to Golub with the user's mail login. Golub accepts it only on requests from `127.0.0.1` or `::1`. The [cPanel](cPanel) installer sets it. |
 
 ## Defaults for new users
 

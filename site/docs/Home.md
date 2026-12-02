@@ -9,6 +9,7 @@ Golub is a fast, privacy-first webmail client: one small Go binary with no datab
 - [Installation](Installation): run Golub with Docker, connect it to your mail server, HTTPS and reverse proxies
 - [Configuration](Configuration): every environment variable, with defaults and examples
 - [Single sign-on](Single-sign-on): log users in from a control panel without a second password
+- [cPanel](cPanel): add Golub to cPanel's webmail apps, next to Roundcube
 - [Branding](Branding): your own name, logo and accent colour
 - [Updating](Updating)
 - [Troubleshooting](Troubleshooting)

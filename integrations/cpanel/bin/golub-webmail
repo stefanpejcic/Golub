@@ -1,0 +1,82 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Puts Golub in cPanel's webmail app list, next to Roundcube, served at /cpsess…/3rdparty/golub/.
+# Run again after changing GOLUB_LISTEN or GOLUB_EMBED_SECRET in /etc/golub.env.
+#   golub-webmail --remove   takes it out again
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+cpbase=/usr/local/cpanel/base
+app=$cpbase/3rdparty/golub
+icons=$cpbase/unprotected/golub
+entry=/var/cpanel/webmail/webmail_golub.yaml
+banner=/var/cpanel/customizations/webmail/jupiter/includes/home_banner.html.tt
+conf=/etc/golub/cpanel.json
+chkserv=/etc/chkserv.d/golub
+chkconf=/etc/chkserv.d/chkservd.conf
+marker='golub-webmail: installed by'
+
+restart_chkservd() {
+	if [ -x /usr/local/cpanel/scripts/restartsrv_chkservd ]; then
+		/usr/local/cpanel/scripts/restartsrv_chkservd >/dev/null 2>&1 || true
+	fi
+}
+
+if [ "${1:-}" = "--remove" ]; then
+	rm -rf "$app" "$icons" "$entry" "$conf"
+	if [ -f "$banner" ] && grep -q "$marker" "$banner"; then rm -f "$banner"; fi
+	if [ -f "$chkserv" ]; then
+		rm -f "$chkserv"
+		[ -f "$chkconf" ] && sed -i '/^golub:/d' "$chkconf"
+		restart_chkservd
+	fi
+	exit 0
+fi
+
+secret=$(sed -n 's/^GOLUB_EMBED_SECRET=//p' /etc/golub.env | tail -n 1)
+listen=$(sed -n 's/^GOLUB_LISTEN=//p' /etc/golub.env | tail -n 1)
+[ "${#secret}" -ge 32 ] || { echo "golub-webmail: no GOLUB_EMBED_SECRET in /etc/golub.env" >&2; exit 1; }
+port=${listen##*:}
+case "$listen" in
+127.0.0.1:* | localhost:*) backend=http://127.0.0.1:$port ;;
+"[::1]:"*) backend=http://[::1]:$port ;;
+*) echo "golub-webmail: GOLUB_LISTEN must be a loopback address like 127.0.0.1:8095, not \"$listen\"" >&2; exit 1 ;;
+esac
+
+umask 022
+install -d -m 755 "$app" "$icons" /etc/golub
+install -m 644 "$here/webmail/index.php" "$app/index.php"
+install -m 644 "$here/webmail/user.ini" "$app/.user.ini"
+
+# cPanel serves /unprotected with a 60-day cache, so each version of the logo gets its own name.
+sum=$(sha256sum "$here/webmail/golub.svg" | cut -c1-10)
+find "$icons" -name 'golub.*.svg' ! -name "golub.$sum.svg" -delete
+install -m 644 "$here/webmail/golub.svg" "$icons/golub.$sum.svg"
+sed "s|^icon: .*|icon: /unprotected/golub/golub.$sum.svg|" "$here/webmail/webmail_golub.yaml" >"$entry.new"
+chmod 644 "$entry.new"
+mv -f "$entry.new" "$entry"
+
+# The webmail home page shows each app as its own panel; leave a banner someone else made alone.
+if [ ! -f "$banner" ] || grep -q "$marker" "$banner"; then
+	install -d -m 755 "$(dirname "$banner")"
+	install -m 644 "$here/webmail/home_banner.html.tt" "$banner"
+else
+	echo "golub-webmail: $banner exists and is not Golub's; Golub stays under \"Change your webmail client\"." >&2
+fi
+
+# Readable by every cPanel user on purpose: the webmail script runs as them. The secret only lets
+# someone hand Golub a mail login they already hold.
+printf '{"backend": "%s", "secret": "%s"}\n' "$backend" "$secret" >"$conf.new"
+chmod 644 "$conf.new"
+mv -f "$conf.new" "$conf"
+
+# WHM's service monitor (Service Manager, chkservd) asks Golub's health check every few minutes,
+# restarts Golub when it does not answer, and lists it next to cPanel's own services.
+# An administrator who turned monitoring off in WHM keeps it off.
+line="service[golub]=$port,GET /healthz HTTP/1.0,HTTP/1..,/usr/bin/systemctl restart golub.service,golub,golub"
+if [ -d /etc/chkserv.d ] && { [ ! -f "$chkserv" ] || [ "$(cat "$chkserv")" != "$line" ] || ! grep -q '^golub:' "$chkconf" 2>/dev/null; }; then
+	printf '%s\n' "$line" >"$chkserv"
+	chmod 644 "$chkserv"
+	grep -q '^golub:' "$chkconf" 2>/dev/null || printf 'golub:1\n' >>"$chkconf"
+	restart_chkservd
+fi
