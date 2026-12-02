@@ -435,6 +435,8 @@ const llmsIndex = `# Golub
 
 Golub is a lightweight alternative to Roundcube, SnappyMail and Afterlogic WebMail Lite. It is a web client, not a mail server. Settings, contacts and signatures live in the user's own mailbox. It supports threads, full-text search, OpenPGP, contacts, single sign-on, branding, dark mode, a mobile layout and ${langs.length} languages (${vars['language-names']}).
 
+On hosting control panels, Golub installs on cPanel & WHM as a plugin next to Roundcube (signed in with the cPanel session, settings and updates in WHM), ships with OpenPanel as a webmail client you switch to in OpenAdmin, and signs users in from any other panel with single sign-on.
+
 ## Pages
 
 ${llms.map((p) => `- [${p.title}](${origin}${p.path}): ${p.description}`).join('\n')}
@@ -442,6 +444,8 @@ ${llms.map((p) => `- [${p.title}](${origin}${p.path}): ${p.description}`).join('
 ## Documentation
 
 - [Documentation](${origin}/docs/): installation, configuration, single sign-on, branding, every page of the interface
+- [cPanel & WHM](${origin}/docs/cpanel/): the cPanel plugin, Golub next to Roundcube in webmail
+- [OpenPanel](${origin}/docs/openpanel/): switching OpenPanel's webmail to Golub
 - [Source code](${github}): Go and Svelte, GPL-3.0-or-later
 - [Releases](${github}/releases): container images at ghcr.io/stefanpejcic/golub
 - [Live demo](https://demo.golubmail.com/): the real interface with made-up mail, running in the browser

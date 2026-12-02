@@ -1642,6 +1642,32 @@ main:has(.notfound){
 .b-image:hover {
   text-decoration: underline;
 }
+/* where to install Golub: one link per platform, next to the demo button and below it on a phone */
+.b-install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-inline-start: 0.9rem;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+.b-install a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+.b-install a:hover {
+  text-decoration: underline;
+}
+.b-install img,
+.b-install svg {
+  flex: none;
+  block-size: 18px;
+  inline-size: auto;
+}
 .b-facts strong {
   color: var(--ink);
   font-weight: 600;
@@ -2233,6 +2259,10 @@ a.b-card {
   .b-hero .actions .btn {
     flex: 1 1 100%;
     justify-content: center;
+  }
+  .b-install {
+    margin-inline-start: 0;
+    margin-block-start: 0.4rem;
   }
   .b-stage [data-wide-only] {
     display: none;
