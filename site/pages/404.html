@@ -1,9 +1,38 @@
 <!--meta {"title":"Page not found","description":"This page does not exist."} -->
       <section class="cta notfound">
         <div class="wrap narrow">
-          <img src="/golub.svg" alt="" width="96" height="96" />
+          <svg class="lost" viewBox="0 0 520 240" role="img" aria-label="A pigeon that lost its way, looking around">
+            <text class="lost-404" x="260" y="180" text-anchor="middle">404</text>
+            <defs>
+              <mask id="lost-reveal" maskUnits="userSpaceOnUse">
+                <path class="lost-draw" pathLength="1" d="M-20 150C40 60 120 50 130 110S70 190 120 190 210 70 250 120 230 200 270 185 296 150 316 176" />
+              </mask>
+            </defs>
+            <path class="lost-trail" mask="url(#lost-reveal)" d="M-20 150C40 60 120 50 130 110S70 190 120 190 210 70 250 120 230 200 270 185 296 150 316 176" />
+            <g class="lost-bird" transform="translate(300 98) scale(0.9)">
+              <g class="lost-hop">
+                <g class="lost-look">
+                  <path d="M36 82 16 72l4 24Z" fill="#007D9C" stroke="#007D9C" stroke-width="5" stroke-linejoin="round" />
+                  <path d="M30 84c0-22 18-36 40-36 10 0 16-4 18-12 8-12 30-10 32 6 1 8-3 14-8 18 6 6 8 14 8 22 0 22-20 34-46 34-26 0-44-12-44-32Z" fill="#00ADD8" />
+                  <path d="M78 58c10 8 26 6 34-4" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round" />
+                  <path d="M80 67c10 6 24 4 32-6" fill="none" stroke="#A78BFA" stroke-width="5" stroke-linecap="round" />
+                  <path d="M38 78c16-10 40-8 52 6-8 14-34 18-50 10-8-4-8-12-2-16Z" fill="#007D9C" />
+                  <path d="M46 90l10 2M50 96l8 1" stroke="#00ADD8" stroke-width="3" stroke-linecap="round" />
+                  <g class="b-eye"><circle cx="102" cy="38" r="7.5" fill="#fff" /><circle cx="103.5" cy="38.5" r="4" fill="#0b1220" /><circle cx="105" cy="37" r="1.3" fill="#fff" /></g>
+                  <ellipse cx="113" cy="40" rx="3.2" ry="2.4" fill="#fff" />
+                  <path d="M115 42.5l9 3.5-9 2.5Z" fill="#334155" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" />
+                  <g transform="rotate(-10 102 96)">
+                    <rect x="89" y="87" width="26" height="18" rx="2.5" fill="#fff" stroke="#0b1220" stroke-width="2.5" />
+                    <path d="M90.5 89 102 97l11.5-8" fill="none" stroke="#0b1220" stroke-width="2.5" stroke-linejoin="round" />
+                  </g>
+                </g>
+                <path d="M62 116v6M76 116v6M58 122h8M72 122h8" stroke="#F97316" stroke-width="4" stroke-linecap="round" />
+              </g>
+              <text class="lost-what" x="66" y="20" text-anchor="middle">?</text>
+            </g>
+          </svg>
           <h1>This pigeon got lost.</h1>
-          <p>The page you are looking for is not here. It may have moved.</p>
+          <p>It flew in circles and could not find this page. It may have moved, or the address has a typo.</p>
           <div class="actions">
             <a class="btn btn-primary" href="/">Back to the home page</a>
             <a class="btn" href="/docs/">Documentation</a>

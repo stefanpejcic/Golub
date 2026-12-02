@@ -1443,6 +1443,95 @@ main:has(.notfound){
   display: grid;
   align-content: center;
 }
+/* the 404 pigeon draws its tangled flight path, lands at the end of it and looks around for the page */
+.lost{
+  display: block;
+  inline-size: min(100%, 32rem);
+  block-size: auto;
+  margin: 0 auto 0.5rem;
+  overflow: visible;
+}
+.lost-404{
+  font: 800 190px/1 var(--font-sans);
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+.lost-trail{
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+  opacity: 0.7;
+}
+.lost-draw{
+  fill: none;
+  stroke: #fff;
+  stroke-width: 8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: lost-draw 1.8s ease-in-out 0.2s forwards;
+}
+@keyframes lost-draw{
+  to{
+    stroke-dashoffset: 0;
+  }
+}
+.lost-hop{
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.2));
+  animation: lost-land 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 1.7s both;
+}
+@keyframes lost-land{
+  from{
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+/* faces right, turns to look back the way it came, then turns again */
+.lost-look{
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lost-look 4.8s steps(1) 2.6s infinite;
+}
+@keyframes lost-look{
+  0%, 45%, 100%{
+    transform: scaleX(1);
+  }
+  25%, 70%{
+    transform: scaleX(-1);
+  }
+}
+.lost-what{
+  font: 800 34px/1 var(--font-sans);
+  fill: var(--color-text-muted);
+  opacity: 0;
+  animation: lost-what 4.8s ease-in-out 2.6s infinite;
+}
+@keyframes lost-what{
+  0%, 15%, 60%, 100%{
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  22%, 50%{
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .lost-draw{
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .lost-hop,
+  .lost-look,
+  .lost-what{
+    animation: none;
+  }
+  .lost-what{
+    opacity: 1;
+  }
+}
 
 .cta{
   padding-block: 4.5rem;
