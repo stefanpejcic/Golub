@@ -20,7 +20,7 @@ New mail shows up on the list's refresh interval (Settings > Preferences, every 
 ## Requirements
 
 - cPanel & WHM with the Jupiter theme, and root access
-- Linux on x86-64 or ARM64
+- x86-64, the only architecture cPanel supports
 - cPanel's own Dovecot and Exim (the default)
 
 ## Install
@@ -33,7 +33,7 @@ tar xzf golub-linux-amd64.tar.gz
 sh cpanel/install.sh
 ```
 
-On ARM64, use `golub-linux-arm64.tar.gz`. The plugin comes in the same archive as the `golub` binary.
+The plugin comes in the same archive as the `golub` binary.
 
 The installer:
 
