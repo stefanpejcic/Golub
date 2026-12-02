@@ -41,7 +41,8 @@ The installer:
 - creates the system user `golub` and the systemd service `golub`;
 - writes its settings to `/etc/golub.env`, with new random secrets;
 - adds Golub to cPanel's webmail apps and to the webmail home page;
-- adds **Plugins > Golub Webmail** to WHM.
+- adds **Plugins > Golub Webmail** to WHM;
+- adds Golub to WHM's **Service Manager**, which checks it every few minutes and restarts it when it stops answering.
 
 Running it again upgrades Golub and keeps the settings already in `/etc/golub.env`.
 

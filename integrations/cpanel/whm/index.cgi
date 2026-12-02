@@ -340,7 +340,7 @@ my $upd   = $latest ne '' && newer( $installed, $latest );
 print qq{<div class="status">\n};
 print qq{<div><b>Service</b><span class="dot" style="background:$color"></span>$state</div>\n};
 print qq{<div><b>Installed</b>} . esc($installed) . qq{</div>\n};
-print qq{<div><b>Latest on GitHub</b>} . ( $latest ne '' ? esc($latest) : 'unknown' ) . qq{</div>\n};
+print qq{<div><b>Latest</b>} . ( $latest ne '' ? esc($latest) : 'unknown' ) . qq{</div>\n};
 print qq{<div style="margin-left:auto">};
 if ($upd) {
     print qq{<form class="inline" method="post" action="index.cgi"><input type="hidden" name="action" value="update"><button class="btn btn-primary" type="submit">Update to } . esc($latest) . qq{</button></form> };
