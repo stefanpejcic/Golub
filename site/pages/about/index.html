@@ -119,7 +119,9 @@
             <h2 id="hosting">For hosting providers</h2>
             <p><a href="https://openpanel.com">OpenPanel</a>, the hosting control panel, ships Golub as its default webmail client.</p>
             <ul>
-              <li>Single sign-on from a control panel with a signed, single-use token and a Dovecot master user.</li>
+              <li><a href="/docs/cpanel/">cPanel</a>: a plugin puts Golub next to Roundcube in cPanel webmail, signed in with the cPanel session, with settings and updates in WHM.</li>
+              <li><a href="/docs/openpanel/">OpenPanel</a>: switch the webmail client from Roundcube to Golub in OpenAdmin, and set its domain there.</li>
+              <li>Single sign-on from any other control panel with a signed, single-use token.</li>
               <li>Your own name, logo and accent colour through three environment variables.</li>
               <li>Far fewer IMAP connections and far less memory than PHP webmail, which matters with many users on one server.</li>
               <li>Accounts can move between servers with their settings and contacts, because those live in the mailbox.</li>
@@ -132,9 +134,9 @@
             <h2 id="requirements">Requirements</h2>
             <ul>
               <li>An IMAP server and an SMTP submission server. Golub is built and tested against Dovecot and Postfix, including docker-mailserver.</li>
-              <li>Docker or any container runtime, on <code>linux/amd64</code> or <code>linux/arm64</code>.</li>
+              <li>Docker or any container runtime, on <code>linux/amd64</code> or <code>linux/arm64</code>. On cPanel, the <a href="/docs/cpanel/">plugin</a> runs without one.</li>
               <li>A reverse proxy for HTTPS, or Golub's own TLS with a certificate and key.</li>
-              <li>Single sign-on additionally needs a Dovecot master user.</li>
+              <li>Single sign-on needs a Dovecot master user, unless the panel hands Golub the mailbox login.</li>
               <li>Users need a current Chrome, Firefox, Safari or Edge. No app to install.</li>
             </ul>
 

@@ -2,7 +2,7 @@
 
 <!-- description: Golub comes with OpenPanel: switch the webmail client from Roundcube to Golub and set its domain in OpenAdmin, or with opencli. -->
 
-OpenPanel ships Golub as one of its webmail clients. There is nothing to install: the administrator switches from Roundcube to Golub in OpenAdmin, and users find their mail at the same webmail address as before.
+[OpenPanel](https://openpanel.com) ships Golub as one of its webmail clients. There is nothing to install: the administrator switches from Roundcube to Golub in OpenAdmin, and users find their mail at the same webmail address as before.
 
 ## Switch to Golub
 
