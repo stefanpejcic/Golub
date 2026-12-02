@@ -265,6 +265,7 @@ print <<'CSS';
   .golub .masthead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
   .golub .masthead h1 { margin: 0; font-size: 24px; font-weight: 700; }
   .golub .masthead p { margin: 2px 0 0; color: #666; }
+  .golub .masthead .links { margin-left: auto; display: flex; gap: 8px; }
   .golub .logo { flex: none; overflow: visible; }
   .golub .logo-head { transform-box: view-box; transform-origin: 38px 30px; transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease-out; }
   .golub .logo-pupil { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform .12s ease-out; }
@@ -302,6 +303,10 @@ print <<'HEAD';
     </g>
   </svg>
   <div><h1>Golub Webmail</h1><p>Fast, private and tracker-free webmail for cPanel</p></div>
+  <div class="links">
+    <a class="btn btn-default" href="https://golubmail.com/docs/cPanel" target="_blank" rel="noopener">Docs</a>
+    <a class="btn btn-default" href="https://golubmail.com/" target="_blank" rel="noopener">Website</a>
+  </div>
 </div>
 <script>
 // the pigeon looks at the pointer, as on golubmail.com: the pupil moves toward it and the head tilts a little
@@ -383,7 +388,6 @@ print qq{<div class="actions"><button class="btn btn-primary" type="submit">Save
 
 my ( undef, $log ) = run( 'journalctl', '-u', 'golub.service', '-n', '30', '--no-pager', '-o', 'short-iso' );
 print qq{<h2>Log</h2><pre>} . esc($log) . qq{</pre>\n};
-print qq{<p><a href="https://golubmail.com/docs/cPanel" target="_blank" rel="noopener">Golub on cPanel: documentation</a></p>\n};
 print qq{</div>\n};
 
 if ($chrome) {

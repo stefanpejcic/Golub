@@ -27,7 +27,9 @@ aarch64 | arm64) arch=arm64 ;;
 *) echo "No Golub build for $(uname -m)." >&2; exit 1 ;;
 esac
 asset=golub-linux-$arch.tar.gz
-tmp=$(mktemp -d)
+# cPanel mounts /tmp noexec (securetmp), so the new binary is unpacked where it can run.
+install -d -m 755 /usr/local/golub
+tmp=$(mktemp -d /usr/local/golub/.update.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 base=https://github.com/$repo/releases/download/v$version
 echo "Downloading Golub $version ($arch)..."
