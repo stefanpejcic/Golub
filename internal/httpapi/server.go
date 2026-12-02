@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"html"
 	"io/fs"
 	"net/http"
 	"net/netip"
@@ -199,12 +200,12 @@ func serveIndex(w http.ResponseWriter, r *http.Request, static fs.FS) {
 		http.NotFound(w, r)
 		return
 	}
-	base := basePath(r)
+	base := html.EscapeString(basePath(r))
 	b = bytes.ReplaceAll(b, []byte(`="./`), []byte(`="`+base+`/`))
 	b = bytes.Replace(b, []byte("<head>"), []byte(`<head><meta name="golub-base" content="`+base+`">`), 1)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
-	_, _ = w.Write(b)
+	_, _ = w.Write(b) //nolint:gosec // our own build output; the base path is a validated panel path, escaped above
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

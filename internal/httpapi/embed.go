@@ -17,10 +17,10 @@ import (
 
 // Embedded mode: a panel proxies each request over loopback with the secret and the user's mail login, so its session is Golub's.
 const (
-	hdrEmbedSecret   = "X-Golub-Embed-Secret"
+	hdrEmbedSecret   = "X-Golub-Embed-Secret" //nolint:gosec // a header name, not a credential
 	hdrEmbedEmail    = "X-Golub-Embed-Email"
 	hdrEmbedLogin    = "X-Golub-Embed-Login"
-	hdrEmbedPassword = "X-Golub-Embed-Password" // base64, so any password survives a header
+	hdrEmbedPassword = "X-Golub-Embed-Password" //nolint:gosec // a header name; the value is base64 so any password survives a header
 	hdrEmbedBase     = "X-Golub-Embed-Base"     // path Golub is served under, like /cpsess1/3rdparty/golub/index.php
 	hdrEmbedOrigin   = "X-Golub-Embed-Origin"   // the panel's scheme://host[:port]
 	hdrEmbedLogout   = "X-Golub-Embed-Logout"   // where signing out leads
