@@ -325,7 +325,7 @@ func (a *authAPI) composeSend(w http.ResponseWriter, r *http.Request, s auth.Ses
 		}
 		sent := specialFolder(st, folders, "sent", "Sent")
 		if sent == "" {
-			sent = "Sent"
+			sent = imapx.Qualify(c, "Sent")
 			if err := imapx.EnsureFolder(c, sent, "sent"); err != nil {
 				return err
 			}
@@ -388,7 +388,7 @@ func (a *authAPI) composeDraft(w http.ResponseWriter, r *http.Request, s auth.Se
 		}
 		drafts := specialFolder(st, folders, "drafts", "Drafts")
 		if drafts == "" {
-			drafts = "Drafts"
+			drafts = imapx.Qualify(c, "Drafts")
 			if err := imapx.EnsureFolder(c, drafts, "drafts"); err != nil {
 				return err
 			}

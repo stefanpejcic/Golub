@@ -182,7 +182,7 @@ func (a *authAPI) toSpecial(role, fallback string) func(http.ResponseWriter, *ht
 				return err
 			}
 			if folder = specialFolder(st, folders, role, fallback); folder == "" {
-				folder = fallback
+				folder = imapx.Qualify(c, fallback)
 				if err := imapx.EnsureFolder(c, folder, role); err != nil {
 					return err
 				}

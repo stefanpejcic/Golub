@@ -103,7 +103,8 @@ func SpecialFolder(folders []Folder, special, fallback string) string {
 		}
 	}
 	for _, f := range folders {
-		if strings.EqualFold(f.Name, fallback) && f.Selectable {
+		// Servers that keep every folder under INBOX call it INBOX.Trash.
+		if (strings.EqualFold(f.Name, fallback) || strings.EqualFold(f.Name, "INBOX"+f.Delim+fallback)) && f.Selectable {
 			return f.Name
 		}
 	}

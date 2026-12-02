@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/emersion/go-imap/v2"
@@ -26,8 +27,12 @@ const ContactsFolder = "golub-contacts"
 // KeysFolder holds the PGP keyring; private keys in it are always passphrase protected by the browser.
 const KeysFolder = "golub-pgp"
 
-// IsHidden reports folders Golub keeps for itself and never shows or lets the user touch.
+// IsHidden reports folders Golub keeps for itself and never shows or lets the user touch,
+// at the top level or, on servers that keep every folder under INBOX, as INBOX.golub-settings.
 func IsHidden(name string) bool {
+	if len(name) > len("INBOX")+1 && strings.EqualFold(name[:len("INBOX")], "INBOX") && strings.ContainsRune("./", rune(name[len("INBOX")])) {
+		name = name[len("INBOX")+1:]
+	}
 	return name == SettingsFolder || name == ContactsFolder || name == KeysFolder
 }
 
@@ -53,7 +58,19 @@ func SaveContacts(c *imapclient.Client, data []byte) error {
 	return saveDoc(c, ContactsFolder, "contacts", data)
 }
 
+// loadDoc reads the folder inside the personal namespace, falling back to the top level where an
+// older version may have stored it on servers that allow both.
 func loadDoc(c *imapclient.Client, folder string) ([]byte, error) {
+	if q := Qualify(c, folder); q != folder {
+		data, err := readDoc(c, q)
+		if data != nil || err != nil {
+			return data, err
+		}
+	}
+	return readDoc(c, folder)
+}
+
+func readDoc(c *imapclient.Client, folder string) ([]byte, error) {
 	sel, err := c.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait()
 	if isNonexistent(err) {
 		return nil, nil
@@ -76,6 +93,7 @@ func loadDoc(c *imapclient.Client, folder string) ([]byte, error) {
 
 // saveDoc appends the new version first and only then expunges the old ones, so a failure never loses data.
 func saveDoc(c *imapclient.Client, folder, kind string, data []byte) error {
+	folder = Qualify(c, folder)
 	if err := ensureHidden(c, folder); err != nil {
 		return err
 	}

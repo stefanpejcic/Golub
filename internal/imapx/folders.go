@@ -8,7 +8,9 @@ import (
 )
 
 // CreateFolder creates and subscribes a folder.
+// A name typed without the personal namespace prefix is put inside it.
 func CreateFolder(c *imapclient.Client, name string) error {
+	name = Qualify(c, name)
 	if err := c.Create(name, nil).Wait(); err != nil {
 		return err
 	}
@@ -16,7 +18,9 @@ func CreateFolder(c *imapclient.Client, name string) error {
 }
 
 // RenameFolder renames a folder and moves its subscription along.
+// Like CreateFolder, it puts a new name typed without the namespace prefix inside it.
 func RenameFolder(c *imapclient.Client, from, to string) error {
+	to = Qualify(c, to)
 	if err := c.Rename(from, to, nil).Wait(); err != nil {
 		return err
 	}
