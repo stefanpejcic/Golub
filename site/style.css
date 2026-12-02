@@ -566,9 +566,10 @@ a.b-stat:hover{
   padding-block: 2.5rem;
   border-block-end: 1px solid var(--color-border);
 }
+/* on a phone the header is as tall as its text */
 @media (max-width: 640px) {
   .page-head{
-    min-block-size: 17rem;
+    min-block-size: 0;
   }
 }
 .page-head h1{
@@ -1291,6 +1292,21 @@ a.card:hover{
   color: var(--color-text-muted);
   text-align: center;
   line-height: 1.3;
+}
+/* on a phone the three boxes stack, so the arrows point up and down */
+@media (max-width: 640px) {
+  .flow{
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .flow-arrow br{
+    display: none;
+  }
+  .flow-dir{
+    display: inline-block;
+    margin-inline-start: 0.4rem;
+    transform: rotate(90deg);
+  }
 }
 
 /* screenshots page */
@@ -2093,15 +2109,21 @@ a.b-card {
     animation: none;
   }
 }
-@media (max-width: 640px) {
-  .b-cards {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 900px) {
-  .b-bench-text,
   .b-faq-text {
     position: static;
+  }
+  /* stacked, the claim sticks under the header while the charts scroll beneath it */
+  .b-bench-text {
+    inset-block-start: calc(3.75rem + 5px);
+    z-index: 5;
+    margin-inline: -1.25rem;
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--color-bg);
+    border-block-end: 1px solid var(--color-border);
+  }
+  .b-split {
+    gap: 2rem;
   }
   .b-top,
   .b-split {
@@ -2112,6 +2134,19 @@ a.b-card {
   }
   .b-cards {
     grid-template-columns: 1fr 1fr;
+  }
+}
+/* on a phone: one card a row, full width buttons, and one screenshot fewer in the slider */
+@media (max-width: 640px) {
+  .b-cards {
+    grid-template-columns: 1fr;
+  }
+  .b-hero .actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .b-stage [data-wide-only] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2236,6 +2271,12 @@ a.b-card {
 @media (max-width: 900px) {
   .b-end-stack{
     margin-inline-end: 0;
+  }
+}
+/* the stack of screenshots is for wide screens only */
+@media (max-width: 640px) {
+  .b-end-stack{
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

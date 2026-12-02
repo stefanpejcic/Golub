@@ -89,8 +89,12 @@ if (slider) {
     since = performance.now();
     timer = setTimeout(() => show(current + 1, true), left);
   };
-  const show = (i, next) => {
+  // on a phone the slider leaves out screenshots marked data-wide-only, tab and all
+  const narrow = matchMedia('(max-width: 640px)');
+  const off = (n) => narrow.matches && slides[n].hasAttribute('data-wide-only');
+  const show = (i, next, dir = 1) => {
     current = (i + slides.length) % slides.length;
+    while (off(current)) current = (current + dir + slides.length) % slides.length;
     slides.forEach((s, n) => (s.hidden = n !== current));
     tabs.forEach((t, n) => t.setAttribute('aria-selected', String(n === current)));
     if (!next || !auto) return;
@@ -118,10 +122,12 @@ if (slider) {
   };
 
   for (const t of tabs) t.addEventListener('click', () => pick(Number(t.dataset.go)));
-  for (const b of slider.querySelectorAll('[data-step]')) b.addEventListener('click', () => pick(current + Number(b.dataset.step)));
+  for (const b of slider.querySelectorAll('[data-step]')) b.addEventListener('click', () => show(current + Number(b.dataset.step), true, Number(b.dataset.step)));
+  narrow.addEventListener('change', () => off(current) && show(current + 1, true));
   slider.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      pick(current + (e.key === 'ArrowRight' ? 1 : -1));
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      show(current + d, true, d);
     }
   });
   // a horizontal swipe on the screenshot moves to the next or previous one; vertical moves still scroll the page
@@ -139,7 +145,8 @@ if (slider) {
     const dy = e.clientY - startY;
     startX = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
-      pick(current + (dx < 0 ? 1 : -1));
+      const d = dx < 0 ? 1 : -1;
+      show(current + d, true, d);
     }
   });
   area.addEventListener('pointercancel', () => (startX = null));
@@ -393,7 +400,7 @@ if (search) {
     const suffix = box.querySelector('[data-suffix]');
     const say = bench.querySelector('[data-say]');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const wide = matchMedia('(min-width: 901px)');
+    const stacked = matchMedia('(max-width: 900px)');
     let current = -1;
     let counting = 0;
 
@@ -442,10 +449,11 @@ if (search) {
     let queued = false;
     const pick = () => {
       queued = false;
-      if (!wide.matches) return;
       const r = bench.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
-      const line = innerHeight * 0.45;
+      // on narrow screens the claim sticks above the charts, so the reading line sits in the space below it
+      const top = stacked.matches ? bench.querySelector('.b-bench-text').getBoundingClientRect().bottom : 0;
+      const line = stacked.matches ? top + (innerHeight - top) * 0.4 : innerHeight * 0.45;
       let best = 0;
       let dist = Infinity;
       figures.forEach((f, i) => {
@@ -465,6 +473,5 @@ if (search) {
       }
     }, { passive: true });
 
-    // on narrow screens the text is not beside the charts, so it stays as it is
   }
 }
