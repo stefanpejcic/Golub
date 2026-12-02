@@ -42,14 +42,34 @@ type sessionView struct {
 	Mode   string `json:"mode"`
 	Locale string `json:"locale"`
 	Theme  string `json:"theme"`
+	// Embedded sessions belong to a panel: no live updates, and signing out leaves through LogoutURL.
+	Embedded  bool   `json:"embedded,omitempty"`
+	LogoutURL string `json:"logoutUrl,omitempty"`
 }
 
 func view(s auth.Session) sessionView {
 	return sessionView{Email: s.Email, Mode: s.Mode, Locale: s.Locale, Theme: s.Theme}
 }
 
-// current returns the session from the request cookie, if valid.
+func viewFor(r *http.Request, s auth.Session) sessionView {
+	v := view(s)
+	if e := embedFrom(r); e != nil {
+		v.Embedded, v.LogoutURL = true, e.logout
+	}
+	return v
+}
+
+// current returns the session from the request cookie, if valid, or the panel's for embedded requests.
 func (a *authAPI) current(r *http.Request) (auth.Session, bool) {
+	if e := embedFrom(r); e != nil {
+		s := e.session
+		s.Locale = a.pickLocale("", r)
+		s.Theme = a.pickTheme("")
+		if c, err := r.Cookie(ThemeCookie); err == nil {
+			s.Theme = a.pickTheme(c.Value)
+		}
+		return s, true
+	}
 	c, err := r.Cookie(SessionCookie)
 	if err != nil {
 		return auth.Session{}, false
@@ -65,7 +85,7 @@ func (a *authAPI) session(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnauthorized, "auth.required")
 		return
 	}
-	writeJSON(w, http.StatusOK, view(s))
+	writeJSON(w, http.StatusOK, viewFor(r, s))
 }
 
 type loginRequest struct {
@@ -137,7 +157,9 @@ func (a *authAPI) login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *authAPI) logout(w http.ResponseWriter, r *http.Request) {
-	a.clearSession(w, r)
+	if embedFrom(r) == nil {
+		a.clearSession(w, r)
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -178,7 +200,7 @@ func (a *authAPI) prefs(w http.ResponseWriter, r *http.Request) {
 	if !a.issue(w, r, &s) {
 		return
 	}
-	writeJSON(w, http.StatusOK, view(s))
+	writeJSON(w, http.StatusOK, viewFor(r, s))
 }
 
 func (a *authAPI) sso(w http.ResponseWriter, r *http.Request) {
@@ -192,22 +214,35 @@ func (a *authAPI) sso(w http.ResponseWriter, r *http.Request) {
 		fail("auth.sso_invalid")
 		return
 	}
-	if err := a.o.Mail.Check(r.Context(), claims.Email+"*"+a.o.MasterUser, a.o.MasterPassword); err != nil {
+	s := auth.Session{
+		Email:  claims.Email,
+		Mode:   auth.ModeSSO,
+		Locale: a.pickLocale(claims.Lang, r),
+		Theme:  a.pickTheme(claims.Theme),
+	}
+	user, pass := claims.Email+"*"+a.o.MasterUser, a.o.MasterPassword
+	if claims.Password != "" {
+		// The panel handed over the mailbox login itself, so the session works like a password login.
+		s.Mode, s.Password = auth.ModePassword, claims.Password
+		if claims.Login != claims.Email {
+			s.Login = claims.Login
+		}
+		user, pass = a.imapCreds(s)
+	} else if a.o.MasterUser == "" {
+		slog.Info("sso token rejected", "err", "no credentials in the token and no master user configured", "ip", clientIP(r, a.o.TrustProxy))
+		fail("auth.sso_invalid")
+		return
+	}
+	if err := a.o.Mail.Check(r.Context(), user, pass); err != nil {
 		if errors.Is(err, imapx.ErrInvalidCredentials) {
 			_, domain, _ := strings.Cut(claims.Email, "@")
-			slog.Error("sso master login rejected", "domain", domain)
+			slog.Error("sso login rejected", "domain", domain, "master", claims.Password == "")
 			fail("auth.sso_invalid")
 			return
 		}
 		slog.Error("imap unavailable during sso", "err", err)
 		fail("mail.unavailable")
 		return
-	}
-	s := auth.Session{
-		Email:  claims.Email,
-		Mode:   auth.ModeSSO,
-		Locale: a.pickLocale(claims.Lang, r),
-		Theme:  a.pickTheme(claims.Theme),
 	}
 	if !a.issue(w, r, &s) {
 		return
@@ -234,6 +269,12 @@ func (a *authAPI) pickTheme(explicit string) string {
 
 // issue sets the session and pref cookies; it writes an error response on failure.
 func (a *authAPI) issue(w http.ResponseWriter, r *http.Request, s *auth.Session) bool {
+	secure := isSecure(r, a.o.HTTPS, a.o.TrustProxy)
+	if e := embedFrom(r); e != nil {
+		// The panel's session is the session; only the preferences are remembered.
+		a.setPrefCookies(w, s, strings.HasPrefix(e.origin, "https://"))
+		return true
+	}
 	if s.Expires == 0 {
 		s.Expires = a.now().Add(a.o.SessionTTL).Unix()
 	}
@@ -243,16 +284,19 @@ func (a *authAPI) issue(w http.ResponseWriter, r *http.Request, s *auth.Session)
 		writeError(w, http.StatusInternalServerError, "server.error")
 		return false
 	}
-	secure := isSecure(r, a.o.HTTPS, a.o.TrustProxy)
 	http.SetCookie(w, &http.Cookie{ //nolint:gosec // Secure follows the request scheme
 		Name: SessionCookie, Value: v, Path: "/", Expires: time.Unix(s.Expires, 0),
 		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: secure,
 	})
+	a.setPrefCookies(w, s, secure)
+	return true
+}
+
+func (a *authAPI) setPrefCookies(w http.ResponseWriter, s *auth.Session, secure bool) {
 	for name, val := range map[string]string{LangCookie: s.Locale, ThemeCookie: s.Theme} {
 		http.SetCookie(w, &http.Cookie{ //nolint:gosec // read by the pre-paint theme script, holds no secrets
 			Name: name, Value: val, Path: "/", MaxAge: prefCookieMaxAge,
 			SameSite: http.SameSiteLaxMode, Secure: secure,
 		})
 	}
-	return true
 }

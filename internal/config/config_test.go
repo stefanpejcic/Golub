@@ -86,6 +86,7 @@ func TestValid(t *testing.T) {
 		"tls pair":       with("GOLUB_TLS_CERT", "/c.pem", "GOLUB_TLS_KEY", "/k.pem"),
 		"trust proxy":    with("GOLUB_TRUST_PROXY", "10.0.0.0/8, 192.168.1.1/32"),
 		"sso":            with("GOLUB_SSO_SECRET", strings.Repeat("s", 32), "GOLUB_MASTER_USER", "admin", "GOLUB_MASTER_PASSWORD", "pw"),
+		"sso no master":  with("GOLUB_SSO_SECRET", strings.Repeat("s", 32)),
 		"locale sr":      with("GOLUB_DEFAULT_LOCALE", "sr-Latn"),
 		"theme dark":     with("GOLUB_DEFAULT_THEME", "dark"),
 		"ttl":            with("GOLUB_SESSION_TTL", "30m"),

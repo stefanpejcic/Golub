@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import { i18n } from './lib/locale.svelte';
   import { dialog } from './lib/dialog.svelte';
   import { mail } from './lib/mail.svelte';
@@ -379,7 +380,7 @@
               class="row"
               draggable={!m.folder}
               ondragstart={(e) => dragStart(e, m.uid)}
-              href={messagePath(m.folder ?? mail.folder, m.uid)}
+              href={u(messagePath(m.folder ?? mail.folder, m.uid))}
               aria-current={mail.uid === m.uid ? 'true' : undefined}
               onclick={(e) => open(e, m.uid, m.folder)}
             >

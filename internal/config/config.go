@@ -52,6 +52,7 @@ type Config struct {
 	TLSCA          string
 	SecretKey      []byte
 	SSOSecret      string
+	EmbedSecret    string
 	MasterUser     string
 	MasterPassword string
 	SessionTTL     time.Duration
@@ -110,6 +111,7 @@ func Load(getenv func(string) string, lookup LookupFunc) (*Config, error) {
 		TLSKey:         get("GOLUB_TLS_KEY", ""),
 		TLSCA:          get("GOLUB_TLS_CA", ""),
 		SSOSecret:      getenv("GOLUB_SSO_SECRET"),
+		EmbedSecret:    getenv("GOLUB_EMBED_SECRET"),
 		MasterUser:     get("GOLUB_MASTER_USER", ""),
 		MasterPassword: getenv("GOLUB_MASTER_PASSWORD"),
 		DefaultLocale:  get("GOLUB_DEFAULT_LOCALE", "en"),
@@ -169,12 +171,16 @@ func Load(getenv func(string) string, lookup LookupFunc) (*Config, error) {
 		if len(c.SSOSecret) < minSSOSecret {
 			bad("GOLUB_SSO_SECRET", "must be at least %d characters", minSSOSecret)
 		}
-		if c.MasterUser == "" {
-			bad("GOLUB_MASTER_USER", "required when GOLUB_SSO_SECRET is set")
-		}
-		if c.MasterPassword == "" {
-			bad("GOLUB_MASTER_PASSWORD", "required when GOLUB_SSO_SECRET is set")
-		}
+	}
+	if c.EmbedSecret != "" && len(c.EmbedSecret) < minSSOSecret {
+		bad("GOLUB_EMBED_SECRET", "must be at least %d characters", minSSOSecret)
+	}
+	// The master user is optional: tokens that carry credentials do without it.
+	if c.MasterUser != "" && c.MasterPassword == "" {
+		bad("GOLUB_MASTER_PASSWORD", "required when GOLUB_MASTER_USER is set")
+	}
+	if c.MasterPassword != "" && c.MasterUser == "" {
+		bad("GOLUB_MASTER_USER", "required when GOLUB_MASTER_PASSWORD is set")
 	}
 
 	c.SessionTTL = 12 * time.Hour

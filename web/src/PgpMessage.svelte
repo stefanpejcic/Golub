@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import { i18n } from './lib/locale.svelte';
   import { keys, unlockKey } from './lib/keys.svelte';
   import * as pgp from './lib/pgp';
@@ -19,7 +20,7 @@
   const encrypted = $derived(kind === 'encrypted' || kind === 'inline-encrypted');
   const known = () => keys.all;
   const raw = async () => {
-    const res = await fetch(`/api/message/raw?folder=${encodeURIComponent(folder)}&uid=${uid}`, { credentials: 'same-origin' });
+    const res = await fetch(u(`/api/message/raw?folder=${encodeURIComponent(folder)}&uid=${uid}`), { credentials: 'same-origin' });
     if (!res.ok) throw new Error(String(res.status));
     return rawLatin1(res);
   };

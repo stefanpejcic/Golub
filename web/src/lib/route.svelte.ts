@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-const state = $state({ path: location.pathname, search: location.search });
+import { appPath, u } from './base';
+const state = $state({ path: appPath(), search: location.search });
 
 addEventListener('popstate', () => {
-  state.path = location.pathname;
+  state.path = appPath();
   state.search = location.search;
 });
 
@@ -34,13 +35,13 @@ export const route = {
   async go(path: string): Promise<boolean> {
     const leavingCompose = state.path === '/compose' && !path.startsWith('/compose');
     if (leavingCompose && guard && !(await guard())) return false;
-    if (path !== location.pathname + location.search) history.pushState(null, '', path);
-    state.path = location.pathname;
+    if (u(path) !== location.pathname + location.search) history.pushState(null, '', u(path));
+    state.path = appPath();
     state.search = location.search;
     return true;
   },
   sync() {
-    state.path = location.pathname;
+    state.path = appPath();
     state.search = location.search;
   },
 };

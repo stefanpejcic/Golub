@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import { i18n } from './lib/locale.svelte';
   import { mail, type Folder } from './lib/mail.svelte';
   import { folderPath } from './lib/format';
@@ -62,7 +63,7 @@
       <li data-depth={Math.min(depth(f), 4)}>
         {#if f.selectable}
           <a
-            href={folderPath(f.name)}
+            href={u(folderPath(f.name))}
             class:drop={dropTarget === f.name}
             ondragover={(e) => over(e, f)}
             ondragleave={() => dropTarget === f.name && (dropTarget = '')}

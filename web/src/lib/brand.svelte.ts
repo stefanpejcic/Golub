@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { u } from './base';
 const state = $state({ name: 'Golub', logo: false });
 
 // Picks black or white text by WCAG relative luminance so buttons stay readable on any accent.
@@ -32,7 +33,7 @@ export const brand = {
   },
   async load() {
     try {
-      const res = await fetch('/api/brand');
+      const res = await fetch(u('/api/brand'));
       if (!res.ok) return;
       const b = (await res.json()) as { name: string; accent: string; logo: boolean };
       state.name = b.name || 'Golub';

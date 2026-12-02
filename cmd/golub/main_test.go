@@ -86,3 +86,20 @@ func TestRunServesHealthz(t *testing.T) {
 		t.Fatal("run did not stop")
 	}
 }
+
+func TestCheck(t *testing.T) {
+	good := map[string]string{
+		"GOLUB_IMAP_HOST":  "127.0.0.1",
+		"GOLUB_SECRET_KEY": base64.StdEncoding.EncodeToString(make([]byte, 32)),
+	}
+	if err := check(envFrom(good)); err != nil {
+		t.Fatalf("good config: %v", err)
+	}
+	if err := check(envFrom(map[string]string{})); err == nil || !strings.Contains(err.Error(), "GOLUB_IMAP_HOST") {
+		t.Fatalf("empty config: %v", err)
+	}
+	good["GOLUB_TLS_CERT"], good["GOLUB_TLS_KEY"] = "/nonexistent/cert.pem", "/nonexistent/key.pem"
+	if err := check(envFrom(good)); err == nil {
+		t.Fatal("missing certificate accepted")
+	}
+}

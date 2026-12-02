@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { appPath, u } from './base';
 import { api, ApiError } from './api';
 import { folderPath, messagePath, parseMailPath, type Address } from './format';
 import { session } from './session.svelte';
@@ -154,7 +155,7 @@ function sortParams(): string {
 let markTimer: ReturnType<typeof setTimeout> | undefined;
 
 function readLocation(): { folder: string; page: number; uid: number | null; query: string } {
-  const parsed = parseMailPath(location.pathname);
+  const parsed = parseMailPath(appPath());
   const params = new URLSearchParams(location.search);
   const page = Math.max(1, Number(params.get('page')) || 1);
   return { folder: parsed?.folder ?? 'INBOX', uid: parsed?.uid ?? null, page, query: params.get('q') ?? '' };
@@ -162,12 +163,12 @@ function readLocation(): { folder: string; page: number; uid: number | null; que
 
 function writeLocation(folder: string, page: number, replace: boolean, uid: number | null = null) {
   // Background mailbox loads must not pull the user out of settings.
-  if (location.pathname.startsWith('/settings') || location.pathname === '/compose' || location.pathname === '/contacts') return;
+  if (appPath().startsWith('/settings') || appPath() === '/compose' || appPath() === '/contacts') return;
   const base = uid === null ? folderPath(folder) : messagePath(folder, uid);
   const params = [page > 1 ? `page=${page}` : '', state.query ? `q=${encodeURIComponent(state.query)}` : '']
     .filter(Boolean)
     .join('&');
-  const url = base + (params ? `?${params}` : '');
+  const url = u(base + (params ? `?${params}` : ''));
   if (url === location.pathname + location.search) return;
   if (replace) history.replaceState(null, '', url);
   else history.pushState(null, '', url);
@@ -513,7 +514,7 @@ export const mail = {
     this.open(folder, page, { replace: true, history: uid === null });
     if (uid !== null) this.openMessage(uid, { history: false });
     const onPop = () => {
-      if (!location.pathname.startsWith('/mail')) return;
+      if (!appPath().startsWith('/mail')) return;
       const loc = readLocation();
       if (loc.folder !== state.folder || loc.page !== state.page || loc.query !== state.query) {
         state.folder = loc.folder;

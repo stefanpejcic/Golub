@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { EMBEDDED, u } from './base';
 import { mail } from './mail.svelte';
 
 const state = $state({ connected: false });
@@ -16,8 +17,9 @@ export const live = {
     if (folder === current && source) return;
     this.stop();
     current = folder;
-    if (typeof EventSource === 'undefined') return;
-    const es = new EventSource(`/api/events?folder=${encodeURIComponent(folder)}`);
+    // A panel's script cannot hold a stream open; polling alone keeps the list fresh there.
+    if (typeof EventSource === 'undefined' || EMBEDDED) return;
+    const es = new EventSource(u(`/api/events?folder=${encodeURIComponent(folder)}`));
     source = es;
     const refresh = () => {
       if (folder === mail.folder) mail.refresh();

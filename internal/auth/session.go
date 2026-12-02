@@ -29,9 +29,11 @@ type Session struct {
 	Email    string `json:"e"`
 	Mode     string `json:"m"`
 	Password string `json:"p,omitempty"`
-	Expires  int64  `json:"x"`
-	Locale   string `json:"l,omitempty"`
-	Theme    string `json:"t,omitempty"`
+	// Login is the IMAP and SMTP login when it is not Email, as with cPanel's session logins.
+	Login   string `json:"u,omitempty"`
+	Expires int64  `json:"x"`
+	Locale  string `json:"l,omitempty"`
+	Theme   string `json:"t,omitempty"`
 }
 
 // Codec seals sessions with AES-256-GCM.

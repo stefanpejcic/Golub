@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from '../lib/base';
   import { i18n } from '../lib/locale.svelte';
   import { route } from '../lib/route.svelte';
   import { mail } from '../lib/mail.svelte';
@@ -54,7 +55,7 @@
 <svelte:window onkeydown={onKey} />
 
 <nav aria-label={t('settings.title')}>
-  <a class="back" href={folderPath(mail.folder)} onclick={back} data-testid="settings-back">
+  <a class="back" href={u(folderPath(mail.folder))} onclick={back} data-testid="settings-back">
     <svg class="icon flip-rtl" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
     {t('settings.back')}
   </a>
@@ -64,7 +65,7 @@
       {#each g.items as item (item)}
         <li>
           <a
-            href={`/settings/${item}`}
+            href={u(`/settings/${item}`)}
             aria-current={route.settingsSection === item ? 'page' : undefined}
             onclick={(e) => go(e, `/settings/${item}`)}
             data-testid="settings-nav"

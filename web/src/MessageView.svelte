@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import { i18n } from './lib/locale.svelte';
   import { mail } from './lib/mail.svelte';
   import { formatFullDate, formatSize, type Address } from './lib/format';
@@ -100,18 +101,18 @@
   async function toggleHeaders() {
     showHeaders = !showHeaders;
     if (showHeaders && !headers && m) {
-      const res = await fetch(`/api/message/raw?${query}&headers=1`, { credentials: 'same-origin' });
+      const res = await fetch(u(`/api/message/raw?${query}&headers=1`), { credentials: 'same-origin' });
       headers = res.ok ? await res.text() : '';
     }
   }
 
   function openWindow(path: string) {
-    window.open(path, '_blank', 'noopener');
+    window.open(u(path), '_blank', 'noopener');
   }
   const asHtml = $derived(!!m?.html && !(plain && m.text.trim() !== ''));
 
   const query = $derived(m ? `folder=${encodeURIComponent(m.folder)}&uid=${m.uid}` : '');
-  const bodyUrl = $derived(`/api/message/body?${query}${showImages ? '&images=1' : ''}${darkView ? '&dark=1' : ''}`);
+  const bodyUrl = $derived(u(`/api/message/body?${query}${showImages ? '&images=1' : ''}${darkView ? '&dark=1' : ''}`));
 
   // the demo's service worker never sees a sandboxed frame's request, so the page fetches the body and hands it over
   const demo = import.meta.env.MODE === 'demo';
@@ -234,7 +235,7 @@
             <button class="item" role="menuitem" onclick={() => (openWindow(`/message?${query}&print=1`), close())} data-testid="more-print">
               {t('actions.print')}
             </button>
-            <a class="item" role="menuitem" href={`/api/message/raw?${query}&download=1`} download onclick={close} data-testid="more-download">
+            <a class="item" role="menuitem" href={u(`/api/message/raw?${query}&download=1`)} download onclick={close} data-testid="more-download">
               {t('actions.download')}
             </a>
             <button class="item" role="menuitem" onclick={() => (openWindow(`/api/message/raw?${query}`), close())} data-testid="more-source">
@@ -411,7 +412,7 @@
       <section class="attachments" aria-label={t('message.attachments', { count: m.attachments.length })}>
         <ul>
           {#each m.attachments as a (a.id)}
-            {@const url = `/api/message/part?${query}&part=${encodeURIComponent(a.id)}`}
+            {@const url = u(`/api/message/part?${query}&part=${encodeURIComponent(a.id)}`)}
             <li>
               <a
                 href={url}

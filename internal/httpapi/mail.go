@@ -49,6 +49,9 @@ func (a *authAPI) imapCreds(s auth.Session) (string, string) {
 	if s.Mode == auth.ModeSSO {
 		return s.Email + "*" + a.o.MasterUser, a.o.MasterPassword
 	}
+	if s.Login != "" {
+		return s.Login, s.Password
+	}
 	return s.Email, s.Password
 }
 

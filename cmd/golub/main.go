@@ -34,12 +34,34 @@ func main() {
 		fmt.Println(version)
 		return
 	}
+	if len(os.Args) > 1 && (os.Args[1] == "-check" || os.Args[1] == "--check") {
+		if err := check(os.Getenv); err != nil {
+			fmt.Fprintln(os.Stderr, "golub:", err)
+			os.Exit(1)
+		}
+		fmt.Println("configuration ok")
+		return
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := run(ctx, os.Getenv, os.Stderr); err != nil {
 		fmt.Fprintln(os.Stderr, "golub:", err)
 		os.Exit(1)
 	}
+}
+
+// check validates the configuration and certificate files without starting the server, so panels can test settings first.
+func check(getenv func(string) string) error {
+	cfg, err := config.Load(getenv, config.SystemLookup)
+	if err != nil {
+		return fmt.Errorf("invalid configuration:\n%w", err)
+	}
+	if cfg.HTTPS() {
+		if _, err := tlsx.NewReloader(cfg.TLSCert, cfg.TLSKey); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func run(ctx context.Context, getenv func(string) string, logOut io.Writer) error {
@@ -90,6 +112,7 @@ func run(ctx context.Context, getenv func(string) string, logOut io.Writer) erro
 		DefaultLocale:  cfg.DefaultLocale,
 		DefaultTheme:   cfg.DefaultTheme,
 		TrustProxy:     cfg.TrustProxy,
+		EmbedSecret:    cfg.EmbedSecret,
 	}
 	if cfg.SSOEnabled() {
 		opts.SSO = auth.NewSSOVerifier(cfg.SSOSecret)

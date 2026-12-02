@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import { i18n } from './lib/locale.svelte';
   import { route } from './lib/route.svelte';
   import { toast } from './lib/toast.svelte';
@@ -137,7 +138,7 @@
     }
   }
 
-  const exportUrl = $derived(view.kind === 'group' ? `/api/contacts/export?group=${encodeURIComponent(view.name)}` : '/api/contacts/export');
+  const exportUrl = $derived(u(view.kind === 'group' ? `/api/contacts/export?group=${encodeURIComponent(view.name)}` : '/api/contacts/export'));
   const count = (g: string) => book.contacts.filter((c) => c.groups?.includes(g)).length;
 </script>
 

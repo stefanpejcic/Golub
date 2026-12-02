@@ -56,6 +56,8 @@ const app = defineConfig({
       },
     },
   ],
+  // Relative links, so the server can root the app under a panel's path (see serveIndex).
+  base: './',
   build: {
     outDir,
     emptyOutDir: true,

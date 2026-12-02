@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from './lib/base';
   import '@fontsource-variable/inter';
   import { i18n } from './lib/locale.svelte';
   import { mail } from './lib/mail.svelte';
@@ -127,7 +128,7 @@
       <span class="email" data-testid="user-email" title={session.info?.email}>{session.info?.email}</span>
       <a
         class="cog"
-        href="/settings/general"
+        href={u('/settings/general')}
         aria-label={t('settings.title')}
         title={t('settings.title')}
         aria-current={route.settingsSection ? 'page' : undefined}
@@ -157,7 +158,7 @@
       <div class="compose-btn">
         <a
           class="btn btn-primary"
-          href="/compose"
+          href={u('/compose')}
           onclick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
             e.preventDefault();
@@ -170,7 +171,7 @@
         </a>
         <a
           class="nav-link"
-          href="/contacts"
+          href={u('/contacts')}
           aria-current={route.contacts ? 'page' : undefined}
           onclick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

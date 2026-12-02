@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { EMBEDDED, u } from './base';
 export class ApiError extends Error {
   constructor(
     readonly code: string,
@@ -21,11 +22,16 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   }
   let res: Response;
   try {
-    res = await fetch(path, init);
+    res = await fetch(u(path), init);
   } catch {
     throw new ApiError('network', 0);
   }
   if (res.status === 204) return undefined as T;
+  // A panel that ended its session answers with its own login page: show it.
+  if (EMBEDDED && !(res.headers.get('Content-Type') ?? '').includes('json')) {
+    location.reload();
+    throw new ApiError('auth.required', 401);
+  }
   const data = await res.json().catch(() => undefined);
   if (!res.ok) {
     const code = data && typeof data.error === 'string' ? data.error : 'server.error';

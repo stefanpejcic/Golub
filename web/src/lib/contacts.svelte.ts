@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { api, ApiError } from './api';
+import { u } from './base';
 
 export interface Contact {
   id: string;
@@ -94,7 +95,7 @@ export const contacts = {
     return saved;
   },
   async importFile(file: File): Promise<{ added: number; updated: number }> {
-    const res = await fetch('/api/contacts/import', {
+    const res = await fetch(u('/api/contacts/import'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'text/vcard' },

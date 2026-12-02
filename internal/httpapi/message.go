@@ -166,8 +166,9 @@ func (a *authAPI) messageBody(w http.ResponseWriter, r *http.Request, s auth.Ses
 			return uri, uri != ""
 		},
 	}
+	base := basePath(r)
 	if a.o.Proxy != nil {
-		opts.Proxy = a.o.Proxy.URL
+		opts.Proxy = func(target string) string { return base + a.o.Proxy.URL(target) }
 	}
 	res := sanitize.HTML(src, opts)
 
@@ -175,10 +176,15 @@ func (a *authAPI) messageBody(w http.ResponseWriter, r *http.Request, s auth.Ses
 	if isSecure(r, a.o.HTTPS, a.o.TrustProxy) {
 		origin = "https://" + r.Host
 	}
+	imgSrc := origin + "/proxy"
+	if embedFrom(r) != nil {
+		// Behind a panel the browser's origin is the panel's; its other pages are not images.
+		imgSrc = "'self'"
+	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", fmt.Sprintf("default-src 'none'; img-src data: %s/proxy; style-src 'unsafe-inline'; "+
-		"base-uri 'none'; form-action 'none'; frame-ancestors 'self'", origin))
+	h.Set("Content-Security-Policy", fmt.Sprintf("default-src 'none'; img-src data: %s; style-src 'unsafe-inline'; "+
+		"base-uri 'none'; form-action 'none'; frame-ancestors 'self'", imgSrc))
 	h.Set("X-Frame-Options", "SAMEORIGIN")
 	dark := r.URL.Query().Get("dark") == "1"
 	_, _ = w.Write([]byte(sanitize.Document(res.HTML, dark))) //nolint:gosec // sanitized HTML; the query only flips a bool

@@ -51,6 +51,11 @@ func (s *streamCounter) release(user string) {
 
 // events streams "change" events for one folder as Server-Sent Events.
 func (a *authAPI) events(w http.ResponseWriter, r *http.Request, s auth.Session) {
+	if embedFrom(r) != nil {
+		// A panel's script answers once per request, so it cannot carry an endless stream.
+		writeError(w, http.StatusNotFound, "api.not_found")
+		return
+	}
 	folder := r.URL.Query().Get("folder")
 	if folder == "" {
 		folder = "INBOX"

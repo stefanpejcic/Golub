@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { appPath } from './lib/base';
   import { session } from './lib/session.svelte';
   import Login from './Login.svelte';
   import { loadMailbox, loadStandalone } from './lib/inside';
@@ -10,7 +11,7 @@
 {#if session.status === 'anonymous'}
   <Login />
 {:else if session.status === 'authenticated'}
-  {#if location.pathname === '/message'}
+  {#if appPath() === '/message'}
     {#await loadStandalone() then mod}
       <mod.default />
     {/await}

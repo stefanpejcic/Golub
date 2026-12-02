@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { EMBEDDED, u } from './base';
 import { api, ApiError } from './api';
 import { i18n } from './locale.svelte';
 import { theme } from './theme.svelte';
@@ -10,6 +11,8 @@ export interface SessionInfo {
   mode: 'password' | 'sso';
   locale: string;
   theme: string;
+  embedded?: boolean;
+  logoutUrl?: string;
 }
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
@@ -45,9 +48,14 @@ export const session = {
   async logout(beforeLogout?: () => Promise<void>) {
     await beforeLogout?.().catch(() => undefined);
     await api('POST', '/api/logout').catch(() => undefined);
+    // Served by a panel, signing out means leaving the panel's session, as Roundcube does there.
+    if (EMBEDDED && state.info?.logoutUrl) {
+      location.href = state.info.logoutUrl;
+      return;
+    }
     state.info = null;
     state.status = 'anonymous';
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', u('/'));
   },
   expire() {
     state.info = null;

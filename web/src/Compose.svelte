@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { EMBEDDED, u } from './lib/base';
   import { onDestroy, tick, untrack } from 'svelte';
   import { i18n } from './lib/locale.svelte';
   import { settings, type Identity } from './lib/settings.svelte';
@@ -282,12 +283,13 @@
     const form = new FormData();
     form.append('message', JSON.stringify(meta));
     if (pgpBody) form.append('pgp', JSON.stringify(pgpBody));
-    else for (const f of files) form.append('attachment', f, f.name);
+    // A panel's PHP keeps only the last of several files with one name, so they go as a list there.
+    else for (const f of files) form.append(EMBEDDED ? 'attachment[]' : 'attachment', f, f.name);
     return form;
   }
 
   async function post<T>(path: string, pgpBody?: Record<string, string>): Promise<T> {
-    const res = await fetch(path, { method: 'POST', body: payload(pgpBody), credentials: 'same-origin' });
+    const res = await fetch(u(path), { method: 'POST', body: payload(pgpBody), credentials: 'same-origin' });
     const data = await res.json().catch(() => undefined);
     if (!res.ok) {
       const err = new ApiError(data?.error ?? 'server.error', res.status);

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import { u } from '../lib/base';
   import { i18n } from '../lib/locale.svelte';
   import { dialog } from '../lib/dialog.svelte';
   import { mail, type Folder } from '../lib/mail.svelte';
@@ -42,7 +43,7 @@
     let total = 0;
     try {
       for (const file of files) {
-        const res = await fetch(`/api/folders/import?folder=${encodeURIComponent(importTarget)}`, {
+        const res = await fetch(u(`/api/folders/import?folder=${encodeURIComponent(importTarget)}`), {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/octet-stream' },
@@ -156,7 +157,7 @@
             <button class="btn" type="button" disabled={!!importing} onclick={() => pickImport(f.name)} data-testid="folder-import"
               >{importing === f.name ? t('common.loading') : t('folders.import')}</button
             >
-            <a class="btn" href={`/api/folders/export?folder=${encodeURIComponent(f.name)}`} download data-testid="folder-export">{t('folders.export')}</a>
+            <a class="btn" href={u(`/api/folders/export?folder=${encodeURIComponent(f.name)}`)} download data-testid="folder-export">{t('folders.export')}</a>
           {/if}
           {#if renaming === f.name}
             <button class="btn" type="button" onclick={() => rename(f)}>{t('folders.save')}</button>

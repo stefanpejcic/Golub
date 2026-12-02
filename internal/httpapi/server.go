@@ -4,6 +4,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -45,6 +46,8 @@ type Options struct {
 	DefaultLocale  string
 	DefaultTheme   string
 	TrustProxy     []netip.Prefix
+	// EmbedSecret turns on embedded mode, for a panel that serves Golub under its own session.
+	EmbedSecret string
 }
 
 const appCSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
@@ -130,7 +133,7 @@ func New(o Options) http.Handler {
 		mux.Handle("GET /proxy", o.Proxy)
 	}
 	mux.Handle("/", fallback(spa(o.Static)))
-	return securityHeaders(o.HTTPS, http.NewCrossOriginProtection().Handler(gzipAPI(timed(mux))))
+	return embedMiddleware(o.EmbedSecret, securityHeaders(o.HTTPS, http.NewCrossOriginProtection().Handler(gzipAPI(timed(mux)))))
 }
 
 func securityHeaders(https bool, next http.Handler) http.Handler {
@@ -189,12 +192,16 @@ func spa(static fs.FS) http.Handler {
 	})
 }
 
+// serveIndex roots the build's relative asset links ("./assets/…") at the base path, since routes like /mail/INBOX sit deeper.
 func serveIndex(w http.ResponseWriter, r *http.Request, static fs.FS) {
 	b, err := fs.ReadFile(static, "index.html")
 	if err != nil {
 		http.NotFound(w, r)
 		return
 	}
+	base := basePath(r)
+	b = bytes.ReplaceAll(b, []byte(`="./`), []byte(`="`+base+`/`))
+	b = bytes.Replace(b, []byte("<head>"), []byte(`<head><meta name="golub-base" content="`+base+`">`), 1)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
 	_, _ = w.Write(b)

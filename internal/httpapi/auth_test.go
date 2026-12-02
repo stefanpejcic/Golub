@@ -283,6 +283,58 @@ func TestSSO(t *testing.T) {
 	}
 }
 
+func TestSSOWithCredentials(t *testing.T) {
+	h, fm := newAuthServer(t, func(o *Options) { o.MasterUser, o.MasterPassword = "", "" })
+	fm.users["alice@golub.test/cpses_al12345678"] = "cpses_al12345678[::cpses::]temp"
+	tok := auth.SignSSO(testSSOSecret, auth.SSOClaims{Email: "alice@golub.test", Expires: time.Now().Add(30 * time.Second).Unix(), Nonce: "nonce-credentials-ok",
+		Login: "alice@golub.test/cpses_al12345678", Password: "cpses_al12345678[::cpses::]temp"})
+	rec := serve(h, httptest.NewRequest("GET", "/sso?token="+url.QueryEscape(tok), nil))
+	if rec.Header().Get("Location") != "/" {
+		t.Fatalf("%d %v", rec.Code, rec.Header())
+	}
+	if len(fm.calls) != 1 || fm.calls[0] != "alice@golub.test/cpses_al12345678" {
+		t.Fatalf("calls = %v", fm.calls)
+	}
+	r := httptest.NewRequest("GET", "/api/session", nil)
+	r.AddCookie(cookie(rec, SessionCookie))
+	body := serve(h, r).Body.String()
+	var s struct{ Email, Mode string }
+	_ = json.Unmarshal([]byte(body), &s)
+	if s.Email != "alice@golub.test" || s.Mode != "password" || strings.Contains(body, "cpses") {
+		t.Fatalf("session %s", body)
+	}
+
+	wrong := auth.SignSSO(testSSOSecret, auth.SSOClaims{Email: "alice@golub.test", Expires: time.Now().Add(30 * time.Second).Unix(), Nonce: "nonce-credentials-bad",
+		Login: "alice@golub.test/cpses_al12345678", Password: "expired"})
+	if loc := serve(h, httptest.NewRequest("GET", "/sso?token="+url.QueryEscape(wrong), nil)).Header().Get("Location"); loc != "/?error=auth.sso_invalid" {
+		t.Fatalf("wrong password location = %q", loc)
+	}
+}
+
+func TestSSOWithoutCredentialsNeedsMaster(t *testing.T) {
+	h, fm := newAuthServer(t, func(o *Options) { o.MasterUser, o.MasterPassword = "", "" })
+	rec := serve(h, httptest.NewRequest("GET", "/sso?token="+url.QueryEscape(ssoToken(t)), nil))
+	if loc := rec.Header().Get("Location"); loc != "/?error=auth.sso_invalid" || len(fm.calls) != 0 {
+		t.Fatalf("location %q, calls %v", loc, fm.calls)
+	}
+}
+
+func TestIMAPCredsUseLogin(t *testing.T) {
+	a := &authAPI{o: Options{MasterUser: "m", MasterPassword: "mp"}}
+	for _, c := range []struct {
+		s          auth.Session
+		user, pass string
+	}{
+		{auth.Session{Email: "a@b.c", Mode: auth.ModePassword, Password: "pw"}, "a@b.c", "pw"},
+		{auth.Session{Email: "a@b.c", Mode: auth.ModePassword, Login: "a@b.c/cpses_x", Password: "pw"}, "a@b.c/cpses_x", "pw"},
+		{auth.Session{Email: "a@b.c", Mode: auth.ModeSSO}, "a@b.c*m", "mp"},
+	} {
+		if u, p := a.imapCreds(c.s); u != c.user || p != c.pass {
+			t.Errorf("%+v: got %q %q", c.s, u, p)
+		}
+	}
+}
+
 func TestSSODisabled(t *testing.T) {
 	h, _ := newAuthServer(t, func(o *Options) { o.SSO = nil })
 	rec := serve(h, httptest.NewRequest("GET", "/sso?token=x", nil))
