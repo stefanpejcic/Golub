@@ -2155,6 +2155,7 @@ a.b-card {
     gap: 0.4rem;
     /* small enough for the one line to fit on a 320 px phone */
     font-size: min(0.8rem, calc((100vw - 3.5rem) / 29));
+    justify-content: center;
     white-space: nowrap;
     min-inline-size: 0;
     overflow: hidden;
