@@ -10,6 +10,8 @@
 2. Under **Webmail**, choose **Golub** as the **Webmail client**.
 3. Click **Save client**.
 
+![The Webmail section of Emails > Settings in OpenAdmin, with Golub as the webmail client](images/openpanel-webmail.png)
+
 OpenAdmin stops Roundcube and starts Golub in its place; only one of the two runs at a time. The first switch downloads the Golub image, so it can take a minute or two. **Current software** and **Status** in the same section show which client is running.
 
 To go back, choose **Roundcube** and save again. Mail, folders and contacts stay on the mail server, so nothing is lost either way. Golub's own settings and contacts live in each mailbox too, and are there again the next time you switch to Golub.
