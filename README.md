@@ -28,22 +28,22 @@ The name is Serbian for *pigeon*, as in carrier pigeon.
 
 **[Try the live demo](https://demo.golubmail.com)**: the real interface with made-up mail, running entirely in your browser. More at [golubmail.com](https://golubmail.com).
 
-![Golub webmail inbox in the light theme, with the folder list, message list and an open message](assets/screenshots/inbox-light.png)
+![Golub webmail inbox in the light theme, with the folder list, message list and an open message](site/screens/inbox-light.jpg)
 
 <table>
   <tr>
-    <td><img src="assets/screenshots/inbox-dark.png" alt="Golub webmail in the dark theme"></td>
-    <td><img src="assets/screenshots/compose.png" alt="Writing an email in Golub with contact and group suggestions"></td>
+    <td><img src="site/screens/inbox-dark.jpg" alt="Golub webmail in the dark theme"></td>
+    <td><img src="site/screens/compose.jpg" alt="Writing an email in Golub with contact and group suggestions"></td>
   </tr>
   <tr>
     <td align="center">Dark theme</td>
     <td align="center">Compose with contact and group suggestions</td>
   </tr>
   <tr>
-    <td><img src="assets/screenshots/contacts.png" alt="Golub address book with contact groups"></td>
+    <td><img src="site/screens/contacts.jpg" alt="Golub address book with contact groups"></td>
     <td align="center">
-      <img src="assets/screenshots/mobile-list.png" alt="Golub webmail message list on a phone" width="180">
-      <img src="assets/screenshots/mobile-message.png" alt="Reading an email in Golub on a phone" width="180">
+      <img src="site/screens/phone-list.jpg" alt="Golub webmail message list on a phone" width="180">
+      <img src="site/screens/phone-message.jpg" alt="Reading an email in Golub on a phone" width="180">
     </td>
   </tr>
   <tr>
@@ -241,7 +241,7 @@ go test -race ./...
 go run ./cmd/golub
 ```
 
-The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website lives in [`site/`](site): plain HTML pages in a shared layout, built with `node site/build.mjs`, checked with `node site/check.mjs` and previewed with `node site/serve.mjs`. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The README screenshots are made by `e2e/screenshots/shots.mjs` from invented demo mail.
+The frontend is Svelte and builds into `internal/ui/dist`, which the Go binary embeds. `npm run build:demo` builds the static demo into `web/dist-demo`: the same app, with the API answered by a service worker from browser storage (`web/src/demo`). It has to be served from the root of its own domain. The website lives in [`site/`](site): plain HTML pages in a shared layout, built with `node site/build.mjs`, checked with `node site/check.mjs` and previewed with `node site/serve.mjs`. End-to-end tests run Playwright against docker-mailserver; see [`e2e/`](e2e). The screenshots in this README and on the website are made by `e2e/screenshots/site.mjs` from invented demo mail.
 
 Golub follows [semantic versioning](https://semver.org). `VERSION` holds the next release; builds in between report `X.Y.Z-dev.N`.
 
