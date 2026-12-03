@@ -111,12 +111,16 @@ const rel = releases();
 const latest = rel[0] ?? { version: '0.0.0', date: new Date().toISOString().slice(0, 10) };
 const langs = languages();
 const cta = readFileSync(join(here, 'cta.html'), 'utf8').replace(/^<!--.*-->\n/gm, '');
+// the footer's Ask AI links open each assistant with this question already typed
+const aiQuestion = `What is Golub (${origin}/), what are its main features, and how does it compare to Roundcube and SnappyMail?`;
+const askAI = readFileSync(join(here, 'ask-ai.html'), 'utf8').replace(/^<!--.*-->\n/gm, '').replaceAll('{{ai-question}}', encodeURIComponent(aiQuestion));
 // the 404 page fills the window on its own, so it goes without the closing band
 const layoutFor = (file) => readFileSync(join(here, 'layout.html'), 'utf8').replace('{{cta}}', file === '404.html' ? '' : cta);
 const layout = layoutFor('');
 const vars = {
   version: latest.version,
   minor: latest.version.split('.').slice(0, 2).join('.'),
+  'ask-ai': askAI,
   date: date(latest.date),
   'iso-date': latest.date,
   stars: starCount === null ? 'GitHub' : `★ ${starCount.toLocaleString('en-US')}`,

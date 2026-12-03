@@ -2506,6 +2506,54 @@ a.b-card {
   font-size: 0.825rem;
 }
 
+/* a row at the top of the footer: ask an AI assistant about the project, with the question already typed */
+.foot-ai{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--color-border);
+}
+.foot-ai b{
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.foot-ai-links{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.foot-ai-links a{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 0.825rem;
+}
+.foot-ai-links a:hover{
+  border-color: var(--color-text);
+}
+.foot-ai-links svg{
+  flex: none;
+  inline-size: 15px;
+  block-size: 15px;
+}
+.foot-ai-agents{
+  margin-inline-start: auto;
+  font-size: 0.825rem;
+  color: var(--color-text-muted);
+}
+.foot-ai-agents a{
+  color: var(--color-text-muted);
+}
+
 /* theme switch, the same control as at the bottom of the app's sidebar */
 .themes{
   display: inline-flex;
