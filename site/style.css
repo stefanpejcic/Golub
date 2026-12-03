@@ -1089,7 +1089,6 @@ a.card:hover{
   position: sticky;
   inset-block-start: 5.5rem;
   display: grid;
-  gap: 0.1rem;
   font-size: 0.85rem;
 }
 .doc-toc h2{
@@ -1098,19 +1097,48 @@ a.card:hover{
   letter-spacing: 0;
   color: var(--color-text-muted);
 }
+/* a straight line beside the sections that steps in, with a soft bend, for subsections; main.js draws the bends */
 .doc-toc a{
-  padding: 0.25rem 0.5rem;
-  border-inline-start: 2px solid var(--color-border);
+  position: relative;
+  padding: 0.3rem 0.5rem 0.3rem 1rem;
   color: var(--color-text-muted);
 }
 .doc-toc a.l3{
-  padding-inline-start: 1.25rem;
+  padding-inline-start: 2rem;
+}
+.doc-toc a::before{
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--color-border);
+}
+.doc-toc a.l3::before{
+  inset-inline-start: 1rem;
+}
+.doc-toc.drawn a::before{
+  background: none;
+}
+.doc-toc-line{
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
 }
 .doc-toc a:hover,
 .doc-toc a[aria-current='true']{
   color: var(--color-text);
-  border-inline-start-color: var(--color-text);
   text-decoration: none;
+}
+.doc-toc a[aria-current='true']::before,
+.doc-toc.drawn a[aria-current='true']::before{
+  z-index: 1;
+  background: var(--color-accent);
 }
 .doc-pager{
   display: grid;

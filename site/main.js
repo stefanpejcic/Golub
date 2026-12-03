@@ -310,6 +310,31 @@ if (tocLinks.length) {
   };
   addEventListener('scroll', mark, { passive: true });
   mark();
+  // one line along the links that bends in for subsections and back out, drawn from where the links really sit
+  const toc = tocLinks[0].closest('.doc-toc');
+  const draw = () => {
+    toc.querySelector('.doc-toc-line')?.remove();
+    toc.classList.remove('drawn');
+    if (getComputedStyle(toc).direction === 'rtl' || !toc.offsetHeight) return;
+    const x = (a) => (a.classList.contains('l3') ? 17 : 1);
+    const bend = 7;
+    let d = '';
+    tocLinks.forEach((a, i) => {
+      const top = a.offsetTop;
+      const bottom = top + a.offsetHeight;
+      const prev = tocLinks[i - 1];
+      const next = tocLinks[i + 1];
+      const from = prev && x(prev) !== x(a) ? top + bend : top;
+      const to = next && x(next) !== x(a) ? bottom - bend : bottom;
+      d += `${d ? ' L' : 'M'}${x(a)} ${from} L${x(a)} ${to}`;
+      if (next && x(next) !== x(a)) d += ` C${x(a)} ${bottom} ${x(next)} ${bottom} ${x(next)} ${bottom + bend}`;
+    });
+    toc.insertAdjacentHTML('beforeend', `<svg class="doc-toc-line" width="20" height="${toc.offsetHeight}" aria-hidden="true"><path d="${d}" /></svg>`);
+    toc.classList.add('drawn');
+  };
+  draw();
+  addEventListener('resize', draw);
+  document.fonts?.ready.then(draw);
 }
 
 // docs: search over an index the build writes, loaded the first time someone types
