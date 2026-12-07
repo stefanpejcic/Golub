@@ -15,7 +15,8 @@
 
   const demo = import.meta.env.MODE === 'demo';
   let email = $state(demo ? 'alex@golub.example' : '');
-  let password = $state(demo ? 'demo' : '');
+  // a long random-looking password, so browsers don't flag it as weak or breached and ask to change it
+  let password = $state(demo ? 'Golub-demo-7rQ!x9Lp#2026' : '');
   let busy = $state(false);
   let hideEyes = $state(false);
   let error = $state(takeUrlError());
