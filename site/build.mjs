@@ -429,6 +429,17 @@ ${d.html}
   urls.push(origin + path);
   llms.push({ path, title: `Docs: ${d.title}`, description: d.description, body: text(d.html) });
 }
+// the old wiki named pages like their files (/docs/cPanel/); those addresses send you on to the lowercase ones
+for (const d of allDocs) {
+  if (!d.slug || d.name === d.slug) continue;
+  const to = docUrl(d);
+  const target = join(out, 'docs', d.name, 'index.html');
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(
+    target,
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(d.title)} · Golub</title><link rel="canonical" href="${origin + to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.hash)</script></head><body><a href="${to}">${esc(d.title)}</a></body></html>\n`,
+  );
+}
 // the docs search reads this once, the first time someone types in the box
 writeFileSync(join(out, 'docs', 'search.json'), JSON.stringify(searchIndex));
 

@@ -34,6 +34,8 @@ for (const f of files) {
   const html = readFileSync(f, 'utf8');
   const page = '/' + relative(root, f);
   const note = (msg) => problems.push(`${page}: ${msg}`);
+  // a redirect stub from an old address carries no page of its own, only the link on
+  if (/<meta http-equiv="refresh"/.test(html)) continue;
 
   for (const m of html.matchAll(/\{\{[a-z-]+\}\}/g)) note(`placeholder left: ${m[0]}`);
   if (!/<title>[^<]+<\/title>/.test(html)) note('no title');
