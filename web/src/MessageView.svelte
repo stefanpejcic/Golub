@@ -172,15 +172,15 @@
             <span>{t('actions.edit_draft')}</span>
           </button>
         {:else}
-          <button type="button" class="btn" onclick={() => compose('reply')} data-testid="action-reply">
+          <button type="button" class="btn reply" onclick={() => compose('reply')} data-testid="action-reply">
             <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4 2.5 8l4 4M2.5 8h7a4 4 0 0 1 4 4v1" /></svg>
             <span>{t('actions.reply')}</span>
           </button>
-          <button type="button" class="btn" onclick={() => compose('replyAll')} data-testid="action-reply-all">
+          <button type="button" class="btn reply" onclick={() => compose('replyAll')} data-testid="action-reply-all">
             <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4 4 8l4 4M4.5 4.5 1 8l3.5 3.5M4 8h6a4 4 0 0 1 4 4v1" /></svg>
             <span>{t('actions.reply_all')}</span>
           </button>
-          <button type="button" class="btn" onclick={() => compose('forward')} data-testid="action-forward">
+          <button type="button" class="btn reply" onclick={() => compose('forward')} data-testid="action-forward">
             <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4l4 4-4 4M13.5 8h-7a4 4 0 0 0-4 4v1" /></svg>
             <span>{t('actions.forward')}</span>
           </button>
@@ -230,7 +230,7 @@
           <span>{m.flagged ? t('actions.unflag') : t('actions.flag')}</span>
         </button>
         <Menu testid="action-more">
-          {#snippet label()}{t('actions.more')}{/snippet}
+          {#snippet label()}<svg class="icon kebab" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.5" r="1.1" fill="currentColor" /><circle cx="8" cy="8" r="1.1" fill="currentColor" /><circle cx="8" cy="12.5" r="1.1" fill="currentColor" /></svg><span class="more-text">{t('actions.more')}</span>{/snippet}
           {#snippet children(close)}
             <button class="item" role="menuitem" onclick={() => (openWindow(`/message?${query}&print=1`), close())} data-testid="more-print">
               {t('actions.print')}
@@ -459,6 +459,25 @@
     {:else}
       <div class="text" dir="auto" data-testid="message-text">{m.text}</div>
     {/if}
+    {#if !inDrafts}
+      <!-- on phones reply and forward sit at the bottom, under the thumb, like in the Gmail app -->
+      <div class="reply-bar" role="toolbar" aria-label={t('actions.label')} data-testid="reply-bar">
+        <button type="button" class="btn" onclick={() => compose('reply')} data-testid="reply-bar-reply">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 4 2.5 8l4 4M2.5 8h7a4 4 0 0 1 4 4v1" /></svg>
+          <span>{t('actions.reply')}</span>
+        </button>
+        {#if m.to.length + m.cc.length > 1}
+          <button type="button" class="btn" onclick={() => compose('replyAll')} data-testid="reply-bar-reply-all">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4 4 8l4 4M4.5 4.5 1 8l3.5 3.5M4 8h6a4 4 0 0 1 4 4v1" /></svg>
+            <span>{t('actions.reply_all')}</span>
+          </button>
+        {/if}
+        <button type="button" class="btn" onclick={() => compose('forward')} data-testid="reply-bar-forward">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4l4 4-4 4M13.5 8h-7a4 4 0 0 0-4 4v1" /></svg>
+          <span>{t('actions.forward')}</span>
+        </button>
+      </div>
+    {/if}
   {/if}
 </article>
 
@@ -494,6 +513,89 @@
     }
     .back .wide {
       display: none;
+    }
+  }
+  .kebab,
+  .reply-bar {
+    display: none;
+  }
+  /* Phones: one row of plain icons on top, and reply, reply all and forward as big buttons at the bottom, like the Gmail app */
+  @media (max-width: 48rem) {
+    .page-header {
+      position: sticky;
+      z-index: 5;
+      inset-block-start: 0;
+      gap: var(--space-1);
+      padding-inline: var(--space-1);
+      background: var(--color-bg);
+    }
+    .actions {
+      flex-wrap: nowrap;
+      gap: 0;
+    }
+    .actions .reply {
+      display: none;
+    }
+    .page-header .btn {
+      min-inline-size: 2.5rem;
+      min-block-size: 2.5rem;
+      padding: var(--space-2);
+      background: none;
+      border-color: transparent;
+      border-radius: 999px;
+      box-shadow: none;
+    }
+    .back .narrow:not(.icon) {
+      display: none;
+    }
+    .kebab {
+      display: block;
+    }
+    .more-text,
+    .actions :global(.caret) {
+      display: none;
+    }
+    .actions :global(.trigger) {
+      min-inline-size: 2.5rem;
+      min-block-size: 2.5rem;
+      justify-content: center;
+      border-radius: 999px;
+    }
+    .actions :global(.panel) {
+      inset-inline: auto 0;
+    }
+    header {
+      padding-inline: var(--space-3);
+    }
+    .head-icons .btn {
+      border-color: transparent;
+      border-radius: 999px;
+      box-shadow: none;
+    }
+    iframe {
+      margin-inline: var(--space-2);
+    }
+    .reply-bar {
+      position: sticky;
+      z-index: 5;
+      inset-block-end: 0;
+      display: flex;
+      gap: var(--space-2);
+      margin-block-start: auto;
+      padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+      background: var(--color-bg);
+      border-block-start: 1px solid var(--color-border);
+    }
+    .reply-bar .btn {
+      flex: 1;
+      justify-content: center;
+      min-block-size: 2.75rem;
+      border-radius: 999px;
+    }
+  }
+  @media print {
+    .reply-bar {
+      display: none !important;
     }
   }
   .message {
