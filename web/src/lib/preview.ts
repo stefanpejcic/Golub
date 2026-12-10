@@ -2,6 +2,8 @@
 
 export type PreviewKind = 'image' | 'pdf' | 'text' | null;
 
+export type PreviewItem = { url: string; filename: string; kind: Exclude<PreviewKind, null> };
+
 const images = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/bmp']);
 const texts = new Set(['text/plain', 'text/csv', 'text/markdown']);
 

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import { u } from './lib/base';
+  import { route } from './lib/route.svelte';
   import { i18n } from './lib/locale.svelte';
   import { dialog } from './lib/dialog.svelte';
   import { mail } from './lib/mail.svelte';
@@ -468,7 +469,18 @@
   {/if}
   {#if mail.quota}
     {@const pct = Math.min(100, Math.round((mail.quota.used / mail.quota.limit) * 100))}
-    <footer class="quota" data-testid="quota" title={t('quota.title', { percent: pct })}>
+    <!-- Storage per folder, with emptying and deleting, is one click away. -->
+    <a
+      class="quota"
+      href={u('/settings/folders')}
+      data-testid="quota"
+      title={t('quota.title', { percent: pct })}
+      onclick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        route.go('/settings/folders');
+      }}
+    >
       <svg class="icon disk" viewBox="0 0 16 16" aria-hidden="true">
         <ellipse cx="8" cy="4" rx="5.5" ry="2" /><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4" /><path
           d="M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"
@@ -490,7 +502,7 @@
           limit: formatSize(i18n.locale, mail.quota.limit),
         })}
       </span>
-    </footer>
+    </a>
   {/if}
 </section>
 
@@ -618,7 +630,12 @@
     padding: var(--space-2) var(--space-3);
     font-size: 0.8rem;
     color: var(--color-text-muted);
+    text-decoration: none;
     border-block-start: 1px solid var(--color-border);
+  }
+  .quota:hover {
+    color: var(--color-text);
+    background: var(--color-hover);
   }
   .disk {
     inline-size: 1.1rem;

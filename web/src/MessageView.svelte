@@ -11,7 +11,7 @@
   import { theme } from './lib/theme.svelte';
   import { toast } from './lib/toast.svelte';
   import { dialog } from './lib/dialog.svelte';
-  import { previewKind, type PreviewKind } from './lib/preview';
+  import { previewKind, type PreviewItem } from './lib/preview';
   import AttachmentPreview from './AttachmentPreview.svelte';
   import PgpMessage from './PgpMessage.svelte';
   import { keys } from './lib/keys.svelte';
@@ -60,13 +60,23 @@
     }
   }
 
-  let preview = $state<{ url: string; filename: string; kind: Exclude<PreviewKind, null> } | null>(null);
+  let previewIndex = $state<number | null>(null);
 
-  function openAttachment(e: MouseEvent, url: string, filename: string, contentType: string, size: number) {
-    const kind = previewKind(contentType, size);
-    if (!kind || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  // Every attachment of the open message that can be shown in the preview,
+  // in the order the list shows them, so the preview can step through them.
+  const previews = $derived.by((): PreviewItem[] => {
+    if (!m) return [];
+    return m.attachments.flatMap((a) => {
+      const kind = previewKind(a.contentType, a.size);
+      return kind ? [{ url: partUrl(a.id), filename: a.filename, kind }] : [];
+    });
+  });
+
+  function openAttachment(e: MouseEvent, url: string) {
+    const i = previews.findIndex((p) => p.url === url);
+    if (i < 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
-    preview = { url, filename, kind };
+    previewIndex = i;
   }
 
   async function importKey(url: string) {
@@ -112,6 +122,13 @@
   const asHtml = $derived(!!m?.html && !(plain && m.text.trim() !== ''));
 
   const query = $derived(m ? `folder=${encodeURIComponent(m.folder)}&uid=${m.uid}` : '');
+  const partUrl = (id: string) => u(`/api/message/part?${query}&part=${encodeURIComponent(id)}`);
+
+  // A preview belongs to the message it was opened from.
+  $effect(() => {
+    void query;
+    previewIndex = null;
+  });
   const bodyUrl = $derived(u(`/api/message/body?${query}${showImages ? '&images=1' : ''}${darkView ? '&dark=1' : ''}`));
 
   // the demo's service worker never sees a sandboxed frame's request, so the page fetches the body and hands it over
@@ -412,12 +429,12 @@
       <section class="attachments" aria-label={t('message.attachments', { count: m.attachments.length })}>
         <ul>
           {#each m.attachments as a (a.id)}
-            {@const url = u(`/api/message/part?${query}&part=${encodeURIComponent(a.id)}`)}
+            {@const url = partUrl(a.id)}
             <li>
               <a
                 href={url}
                 download={a.filename}
-                onclick={(e) => openAttachment(e, url, a.filename, a.contentType, a.size)}
+                onclick={(e) => openAttachment(e, url)}
                 data-preview={previewKind(a.contentType, a.size) ?? undefined}
                 data-testid="attachment"
               >
@@ -436,8 +453,8 @@
       </section>
     {/if}
 
-    {#if preview}
-      <AttachmentPreview {...preview} onclose={() => (preview = null)} />
+    {#if previewIndex !== null && previews[previewIndex]}
+      <AttachmentPreview items={previews} bind:index={previewIndex} onclose={() => (previewIndex = null)} />
     {/if}
 
     {#if m.pgp}

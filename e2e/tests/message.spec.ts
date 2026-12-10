@@ -66,6 +66,15 @@ test('attachments download with their real names', async ({ page }) => {
   await expect(page.getByTestId('preview-text')).toContainText('RFC 2231 encoded filename.');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('preview-download').click()]);
   expect(download.suggestedFilename()).toBe('članarina šema.txt');
+  await expect(page.getByTestId('preview-position')).toHaveText('2 of 2');
+  await expect(page.getByTestId('preview-next')).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(preview).toContainText('report.pdf');
+  await expect(page.getByTestId('preview-pdf')).toBeVisible();
+  await expect(page.getByTestId('preview-prev')).toBeHidden();
+  await page.getByTestId('preview-next').click();
+  await expect(page.getByTestId('preview-text')).toContainText('RFC 2231 encoded filename.');
+  await expect(page.getByTestId('message-view')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(preview).toBeHidden();
   const pdf = page.getByTestId('attachment').filter({ hasText: 'report.pdf' });
