@@ -2,7 +2,7 @@ module github.com/stefanpejcic/golub
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/emersion/go-imap/v2 v2.0.0-beta.9
