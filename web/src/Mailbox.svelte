@@ -186,7 +186,7 @@
         </a>
       </div>
     {/if}
-    <div class="folders" class:mobile-hidden={!route.settingsSection}>
+    <div class="folders">
       {#if route.settingsSection}
         <SettingsNav />
       {:else}
@@ -427,9 +427,6 @@
     }
     .drawer-open aside {
       transform: none;
-    }
-    .mobile-hidden {
-      visibility: hidden;
     }
     .backdrop {
       display: block;

@@ -70,7 +70,7 @@ test.describe('mobile', () => {
   const { defaultBrowserType: _, ...iphone } = devices['iPhone 13'];
   test.use(iphone);
 
-  test('folders are a select, the drawer has no folder list', async ({ page }) => {
+  test('folders are in the select and in the drawer', async ({ page }) => {
     await signIn(page);
     const select = page.getByTestId('folder-select');
     await expect(select).toBeVisible();
@@ -79,7 +79,11 @@ test.describe('mobile', () => {
     await expect(page.getByTestId('folder-title')).toHaveText('Paging');
     await page.getByTestId('drawer-toggle').tap();
     await expect(page.getByTestId('compose-open')).toBeVisible();
-    await expect(page.locator('[data-testid=folder][data-folder=INBOX]')).toBeHidden();
+    const inbox = page.locator('[data-testid=folder][data-folder=INBOX]');
+    await expect(inbox).toBeVisible();
+    await inbox.tap();
+    await expect(page).toHaveURL(/\/mail\/INBOX$/);
+    await expect(page.getByTestId('drawer-toggle')).toHaveAttribute('aria-expanded', 'false');
   });
 });
 
