@@ -11,6 +11,7 @@
   import Toast from './Toast.svelte';
   import Dialog from './Dialog.svelte';
   import Logo from './Logo.svelte';
+  import { brand } from './lib/brand.svelte';
   import { session } from './lib/session.svelte';
   import { settings } from './lib/settings.svelte';
   import { live } from './lib/live.svelte';
@@ -124,6 +125,10 @@
       onresize={(w, done) => resize('sidebar', w, done)}
       onreset={reset}
     />
+    <!-- Only an admin-set logo goes here: without one the sidebar stays unbranded. -->
+    {#if brand.logo}
+      <div class="sidebar-logo" data-testid="sidebar-logo"><Logo size={32} /></div>
+    {/if}
     <div class="account">
       <span class="email" data-testid="user-email" title={session.info?.email}>{session.info?.email}</span>
       <a
@@ -264,6 +269,14 @@
   /* The default width fits the address; once the user drags, their width wins and content shrinks. */
   .mailbox:not(.custom) aside {
     min-inline-size: var(--sidebar-width);
+  }
+  .sidebar-logo {
+    display: flex;
+    margin-block-start: var(--space-3);
+    margin-inline: var(--space-3);
+  }
+  .sidebar-logo :global(.logo) {
+    max-inline-size: 100%;
   }
   .account {
     margin-block-start: var(--space-3);

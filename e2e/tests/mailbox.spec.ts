@@ -94,3 +94,16 @@ test('unknown folder shows a translated error', async ({ page }) => {
   await page.goto('/mail/DoesNotExist');
   await expect(page.getByRole('alert')).toHaveText('This folder does not exist.');
 });
+
+test('sidebar shows a logo only when the admin set one', async ({ page }) => {
+  await signIn(page);
+  await expect(page.getByTestId('sidebar')).toBeVisible();
+  await expect(page.getByTestId('sidebar-logo')).toHaveCount(0);
+
+  await page.route('**/api/brand', (r) => r.fulfill({ json: { name: 'Example Mail', accent: '', logo: true } }));
+  await page.route('**/brand/logo', (r) =>
+    r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="16"/>' }),
+  );
+  await page.reload();
+  await expect(page.getByTestId('sidebar-logo').locator('img')).toHaveAttribute('src', /\/brand\/logo$/);
+});
