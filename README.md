@@ -246,7 +246,7 @@ header('Location: https://mail.example.com/sso?token=' . $token);
 
 ## Updating
 
-Golub keeps no state, so updating is pulling a newer image and recreating the container. Pin an exact version in production and check `/healthz` after the update.
+Golub keeps no state, so updating is pulling a newer image and recreating the container. Pin an exact version in production and check `/healthz` after the update. What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Development
 

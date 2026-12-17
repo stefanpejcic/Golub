@@ -7,8 +7,9 @@ on:
     branches: [main]
     paths:
       - site/**
-      # a release commit bumps VERSION, which brings the news page up to date
+      # a release commit bumps VERSION, which brings the version up to date
       - VERSION
+      - CHANGELOG.md
       - assets/**
       - web/**
       - .github/workflows/pages.yml
@@ -26,9 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          # the news page is built from the release tags and their commits
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24

@@ -38,9 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          # the news page is built from the release tags
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -87,6 +84,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ./scripts/check-spdx.sh
+      - name: the version has its section in CHANGELOG.md
+        run: grep -qF "## $(cat VERSION) (" CHANGELOG.md
 
   docker:
     runs-on: ubuntu-latest
