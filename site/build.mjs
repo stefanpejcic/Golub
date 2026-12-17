@@ -415,6 +415,12 @@ for (const d of allDocs) {
     `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(d.title)} · Golub</title><link rel="canonical" href="${origin + to}"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)} + location.hash)</script></head><body><a href="${to}">${esc(d.title)}</a></body></html>\n`,
   );
 }
+// the changelog was called News at /news/ until December 2026
+mkdirSync(join(out, 'news'), { recursive: true });
+writeFileSync(
+  join(out, 'news', 'index.html'),
+  `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Changelog · Golub</title><link rel="canonical" href="${origin}/changelog/"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/changelog/"><script>location.replace('/changelog/' + location.hash)</script></head><body><a href="/changelog/">Changelog</a></body></html>\n`,
+);
 // the docs search reads this once, the first time someone types in the box
 writeFileSync(join(out, 'docs', 'search.json'), JSON.stringify(searchIndex));
 
