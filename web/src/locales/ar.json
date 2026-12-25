@@ -457,6 +457,7 @@
   "message.view_light": "عرض فاتح",
   "language.ar": "العربية",
   "language.sv": "Svenska",
+  "language.tr": "Türkçe",
   "settings.section.pgp": "التشفير (PGP)",
   "pgp.intro": "شفّر بريدك ووقّعه باستخدام OpenPGP. تُستخدم المفاتيح في متصفحك فقط؛ ويُحفظ مفتاحك الخاص في صندوق بريدك محميًا بعبارة المرور، ولا يستطيع الخادم قراءته أبدًا.",
   "pgp.own": "مفاتيحك",

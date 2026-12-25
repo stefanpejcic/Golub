@@ -405,6 +405,7 @@
   "message.view_light": "Ljus vy",
   "language.ar": "العربية",
   "language.sv": "Svenska",
+  "language.tr": "Türkçe",
   "settings.section.pgp": "Kryptering (PGP)",
   "pgp.intro": "Kryptera och signera e-post med OpenPGP. Nycklarna används bara i din webbläsare; din privata nyckel lagras i din egen brevlåda, skyddad av din lösenfras, och kan aldrig läsas av servern.",
   "pgp.own": "Dina nycklar",

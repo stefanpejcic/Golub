@@ -405,6 +405,7 @@
   "message.view_light": "Açık görünüm",
   "language.ar": "العربية",
   "language.sv": "Svenska",
+  "language.tr": "Türkçe",
   "settings.section.pgp": "Şifreleme (PGP)",
   "pgp.intro": "Postalarınızı OpenPGP ile şifreleyin ve imzalayın. Anahtarlar yalnızca tarayıcınızda kullanılır; özel anahtarınız parolanızla korunarak kendi posta kutunuzda saklanır ve sunucu tarafından asla okunamaz.",
   "pgp.own": "Anahtarlarınız",
