@@ -9,6 +9,8 @@ Golub is available in:
 | English | `en` |
 | Serbian (Latin) | `sr-Latn` |
 | Arabic | `ar` |
+| Swedish | `sv` |
+| Turkish | `tr` |
 
 Users pick their language on the login page or in [Settings → General](Settings#general). Without a choice, Golub follows the browser's languages, then the server default `GOLUB_DEFAULT_LOCALE`. A host panel can also pass the language in the [single sign-on](Single-sign-on) token.
 
