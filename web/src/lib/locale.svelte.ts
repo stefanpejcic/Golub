@@ -9,6 +9,7 @@ const loaders: Record<string, () => Promise<{ default: Catalog }>> = {
   'sr-Latn': () => import('../locales/sr-Latn.json'),
   ar: () => import('../locales/ar.json'),
   sv: () => import('../locales/sv.json'),
+  tr: () => import('../locales/tr.json'),
 };
 export const LOCALES = Object.keys(loaders);
 
