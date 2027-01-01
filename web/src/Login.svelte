@@ -68,7 +68,7 @@
     </div>
     <main>
       <form onsubmit={submit} data-testid="login-form">
-        <h1>{t('login.title')}<span class="stop" class:bad={error} aria-hidden="true">.</span></h1>
+        <h1>{t('login.title')}<span class="stop" class:bad={error} aria-hidden="true"></span></h1>
         <!-- the place of the message is always there, so the fields don't move -->
         <div class="message">
           {#if error}
@@ -183,6 +183,9 @@
   }
   .stop {
     color: var(--color-accent);
+  }
+  .stop::after {
+    content: '.';
   }
   .stop.bad {
     color: var(--color-danger);
