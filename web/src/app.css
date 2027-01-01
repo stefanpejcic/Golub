@@ -14,6 +14,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 14px;
+  accent-color: var(--color-accent);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -30,8 +31,8 @@ a.btn {
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding-block: 0.375rem;
-  padding-inline: 0.75rem;
+  padding-block: 0.45rem;
+  padding-inline: 0.85rem;
   font: inherit;
   font-weight: 500;
   color: var(--color-text);
@@ -40,7 +41,13 @@ a.btn {
   border-radius: var(--radius);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:hover:not(:disabled) {
@@ -53,6 +60,7 @@ a.btn {
 }
 
 .btn-primary {
+  font-weight: 600;
   color: var(--color-primary-text);
   background: var(--color-primary);
   border-color: var(--color-primary);
@@ -76,13 +84,13 @@ a.btn {
   font: inherit;
   color: var(--color-text);
   background: var(--color-input-bg);
-  border: 1px solid transparent;
+  border: 1px solid var(--color-input-border);
   border-radius: var(--radius);
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--color-input-border);
+  border-color: var(--color-focus);
   box-shadow: 0 0 0 3px var(--color-focus-ring);
 }
 
@@ -108,8 +116,10 @@ a.btn {
 
 .page-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.875rem;
+  line-height: 1.15;
   font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 .drag-ghost {
@@ -139,11 +149,13 @@ a.btn {
   box-shadow: var(--shadow);
 }
 .modal::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(6px);
 }
 .modal h2 {
   margin: 0 0 var(--space-2);
-  font-size: 1.1rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
 }
 .modal p {
   margin: 0 0 var(--space-4);

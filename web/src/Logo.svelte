@@ -9,7 +9,12 @@
 {#if brand.logo}
   <img class="logo brand" src={u('/brand/logo')} height={size} alt="" aria-hidden="true" draggable="false" />
 {:else if variant === 'mark'}
-  <img class="logo" src={u('/favicon.svg')} width={size} height={size} alt="" aria-hidden="true" draggable="false" />
+  <svg class="logo" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="18" class="tile" />
+    <path class="head" d="M12 64c0-13 5-20 12-24-4-6-4-15 2-21 9-8 23-5 26 5l8 5-9 3c-1 4-3 7-5 9 6 5 9 13 9 23Z" />
+    <circle cx="40" cy="25" r="3" class="tile" />
+    <path class="band" d="M21 44c8 6 18 6 27-1" />
+  </svg>
 {:else}
   <img class="logo" src={u('/golub.svg')} width={size} height={size} alt="" aria-hidden="true" draggable="false" />
 {/if}
@@ -18,6 +23,18 @@
   .logo {
     flex: none;
     display: block;
+  }
+  .tile {
+    fill: var(--color-logo);
+  }
+  .head {
+    fill: var(--color-bg);
+  }
+  .band {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 5;
+    stroke-linecap: round;
   }
   .brand {
     inline-size: auto;

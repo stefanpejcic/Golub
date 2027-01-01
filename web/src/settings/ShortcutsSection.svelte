@@ -15,6 +15,7 @@
         { keys: [mod, t('shortcuts.click')], label: 'shortcuts.toggle_select' },
         { keys: ['Shift', t('shortcuts.click')], label: 'shortcuts.range_select' },
         { keys: [mod, 'A'], label: 'shortcuts.select_all' },
+        { keys: [mod, 'K'], label: 'search.label' },
         { keys: ['Esc'], label: 'shortcuts.clear' },
         { keys: ['Esc'], label: 'shortcuts.close_message' },
       ],
@@ -78,8 +79,6 @@
     margin: 0 0 var(--space-2);
     font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--color-text-muted);
   }
   dl {

@@ -32,15 +32,19 @@
     display: flex;
     justify-content: center;
     pointer-events: none;
-    z-index: 10;
+    z-index: 60;
+  }
+  @media (max-width: 48rem) {
+    .region {
+      inset-block-end: 7rem;
+    }
   }
   .toast {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     pointer-events: auto;
-    padding-block: var(--space-2);
-    padding-inline: var(--space-3);
+    padding: 0.75rem 1.1rem;
     color: var(--color-primary-text);
     background: var(--color-primary);
     border-radius: var(--radius);

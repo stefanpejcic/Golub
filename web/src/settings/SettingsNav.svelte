@@ -85,11 +85,9 @@
   }
   h2 {
     margin-block: var(--space-3) var(--space-1);
-    padding-inline: var(--space-2);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    padding-inline: 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 500;
     color: var(--color-text-muted);
   }
   ul {
@@ -104,7 +102,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2);
+    padding: 0.55rem 0.6rem;
     color: var(--color-text);
     text-decoration: none;
     border-radius: var(--radius);
@@ -114,6 +112,7 @@
   }
   a[aria-current='page'] {
     font-weight: 600;
+    color: #fff;
     background: var(--color-selected);
   }
   .back {

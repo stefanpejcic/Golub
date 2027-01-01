@@ -156,7 +156,8 @@
     cursor: pointer;
   }
   li button[aria-current='true'] {
-    color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 600;
     background: var(--color-hover);
   }
   li button span,

@@ -20,6 +20,9 @@ function apply(accent: string) {
     root.setProperty(`--color-${name}`, accent);
     root.setProperty(`--color-${name}-text`, text);
   }
+  // the parts that are dark in both themes read these
+  root.setProperty('--brand', accent);
+  root.setProperty('--brand-text', text);
   root.setProperty('--band', accent);
   root.setProperty('--color-primary-hover', `color-mix(in srgb, ${accent} 85%, ${text})`);
 }

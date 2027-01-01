@@ -59,3 +59,10 @@ test('the date fields stay inside the filter panel', async ({ page }) => {
     expect(box!.x + box!.width).toBeLessThanOrEqual(panel!.x + panel!.width);
   }
 });
+
+test('Ctrl+K goes to the search field', async ({ page }) => {
+  await signIn(page);
+  await page.keyboard.press('Control+k');
+  await expect(page.getByTestId('search')).toBeFocused();
+  await expect(page.getByTestId('no-message')).toBeVisible();
+});

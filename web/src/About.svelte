@@ -13,7 +13,7 @@
     { name: 'go-imap', url: 'https://github.com/emersion/go-imap' },
     { name: 'enmime', url: 'https://github.com/jhillyerd/enmime' },
     { name: 'bluemonday', url: 'https://github.com/microcosm-cc/bluemonday' },
-    { name: 'Inter', url: 'https://rsms.me/inter/' },
+    { name: 'Geist', url: 'https://vercel.com/font' },
   ];
 
   $effect(() => {

@@ -119,6 +119,7 @@
   function openWindow(path: string) {
     window.open(u(path), '_blank', 'noopener');
   }
+  const initial = $derived((m?.from[0]?.name || m?.from[0]?.address || '?').replace(/[^\p{L}\p{N}]/gu, '')[0] ?? '?');
   const asHtml = $derived(!!m?.html && !(plain && m.text.trim() !== ''));
 
   const query = $derived(m ? `folder=${encodeURIComponent(m.folder)}&uid=${m.uid}` : '');
@@ -379,6 +380,8 @@
       </div>
       {#if m.priority === 1}<span class="prio-badge" data-testid="priority-high">{t('message.priority_high')}</span>{/if}
       <h1 dir="auto" data-testid="message-subject">{m.subject || t('list.no_subject')}</h1>
+      <div class="people">
+      <span class="initial" aria-hidden="true">{initial}</span>
       <dl>
         <dt>{t('message.from')}</dt>
         <dd dir="auto" data-testid="message-from">{people(m.from)}</dd>
@@ -393,6 +396,7 @@
         <dt>{t('message.date')}</dt>
         <dd><time datetime={m.date}>{formatFullDate(i18n.locale, m.date)}</time></dd>
       </dl>
+      </div>
       {#if m.unsubscribe.mailto || m.unsubscribe.url}
         <button type="button" class="link-btn" onclick={unsubscribe} data-testid="unsubscribe">{t('message.unsubscribe')}</button>
       {/if}
@@ -501,7 +505,8 @@
 <style>
   .page-header {
     justify-content: space-between;
-    padding-inline: var(--space-3);
+    min-block-size: 4.5rem;
+    padding-inline: 1.35rem var(--space-3);
   }
   .actions {
     display: flex;
@@ -589,8 +594,12 @@
       border-radius: 999px;
       box-shadow: none;
     }
-    iframe {
+    iframe,
+    .text {
       margin-inline: var(--space-2);
+    }
+    h1 {
+      font-size: 1.6rem;
     }
     .reply-bar {
       position: sticky;
@@ -624,7 +633,7 @@
   }
   header {
     position: relative;
-    padding-block: var(--space-4) var(--space-3);
+    padding-block: var(--space-3) 1.25rem;
     padding-inline: var(--space-4);
   }
   .head-icons {
@@ -635,11 +644,17 @@
     gap: var(--space-1);
   }
   .head-icons .btn[aria-pressed='true'] {
-    color: var(--color-accent);
-    background: var(--color-hover);
+    color: var(--color-primary-text);
+    background: var(--color-primary);
   }
+  /* room for the icons, on the side of the page and not of the subject's language */
   header h1 {
-    padding-inline-end: 5rem;
+    padding-right: 7.5rem;
+  }
+  :global([dir='rtl']) header h1 {
+    padding-right: 0;
+    padding-left: 7.5rem;
+    text-align: right;
   }
   .import-key {
     padding-block: var(--space-1);
@@ -710,9 +725,31 @@
     }
   }
   h1 {
-    margin-block: 0 var(--space-2);
-    font-size: 1.3rem;
+    margin-block: 0 var(--space-3);
+    font-size: 1.9rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
     overflow-wrap: anywhere;
+  }
+  .people {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .initial {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-primary-text);
+    background: var(--color-primary);
+    border-radius: 50%;
   }
   dl {
     display: grid;
@@ -739,8 +776,7 @@
     background: var(--color-notice);
     border: 1px solid var(--color-notice-border);
     border-radius: var(--radius);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
   }
   .attachments ul {
     display: flex;
@@ -755,13 +791,13 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding-block: var(--space-1);
-    padding-inline: var(--space-2);
+    padding: 0.5rem 0.75rem;
     color: var(--color-text);
     text-decoration: none;
-    border: 1px solid var(--color-input-border);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-xs);
+    box-shadow: var(--shadow-soft);
   }
   .attachments a:hover {
     background: var(--color-hover);
@@ -773,17 +809,25 @@
   iframe {
     flex: 1;
     min-block-size: 60vh;
-    margin: 0 var(--space-3) var(--space-3);
+    margin: 0 12px 12px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-message-bg);
+    box-shadow: var(--shadow-soft);
   }
   .text {
+    flex: 1;
+    margin: 0 12px 12px;
     padding: var(--space-4);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     font-family: var(--font-sans);
-    line-height: 1.5;
+    font-size: 1.05rem;
+    line-height: 1.6;
   }
   .state {
     padding: var(--space-4);

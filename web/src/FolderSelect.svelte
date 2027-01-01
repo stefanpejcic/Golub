@@ -35,5 +35,6 @@
     flex: 1;
     min-inline-size: 0;
     font-weight: 600;
+    text-overflow: ellipsis;
   }
 </style>

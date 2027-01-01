@@ -68,7 +68,7 @@
             ondragover={(e) => over(e, f)}
             ondragleave={() => dropTarget === f.name && (dropTarget = '')}
             ondrop={(e) => drop(e, f)}
-            aria-current={f.name === mail.folder ? 'page' : undefined}
+            aria-current={f.name === mail.folder && !route.contacts && !route.compose ? 'page' : undefined}
             onclick={(e) => go(e, f)}
             data-testid="folder"
             data-folder={f.name}
@@ -131,14 +131,14 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
   }
   a,
   .group {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: 0.45rem var(--space-2);
+    gap: 0.7rem;
+    padding: 0.6rem;
     color: var(--color-text);
     text-decoration: none;
     border-radius: var(--radius);
@@ -156,30 +156,15 @@
   }
   a[aria-current='page'] {
     font-weight: 600;
+    color: #fff;
     background: var(--color-selected);
   }
   a .icon,
   .group .icon {
     color: var(--color-text-muted);
   }
-  /* each special folder keeps its colour from golubmail.com, so the list reads at a glance */
-  a .icon[data-special='inbox'] {
-    color: var(--color-folder-inbox);
-  }
-  a .icon[data-special='sent'] {
-    color: var(--color-folder-sent);
-  }
-  a .icon[data-special='drafts'] {
-    color: var(--color-folder-drafts);
-  }
-  a .icon[data-special='archive'] {
-    color: var(--color-folder-archive);
-  }
-  a .icon[data-special='junk'] {
-    color: var(--color-folder-junk);
-  }
-  a[aria-current='page'] .icon:not([data-special]),
-  a[aria-current='page'] .icon[data-special='trash'] {
+  a:hover .icon,
+  a[aria-current='page'] .icon {
     color: var(--color-text);
   }
   .name {

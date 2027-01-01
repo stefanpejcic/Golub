@@ -33,7 +33,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-3);
+    margin-block-start: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.06);
   }
   .prefs > :global(.themes) {
     margin-inline-start: auto;

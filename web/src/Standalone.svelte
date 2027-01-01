@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-  import '@fontsource-variable/inter';
+  import '@fontsource-variable/geist';
   import { mail } from './lib/mail.svelte';
   import { settings } from './lib/settings.svelte';
   import MessageView from './MessageView.svelte';

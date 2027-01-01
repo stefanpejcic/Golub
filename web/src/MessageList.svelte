@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import { u } from './lib/base';
-  import { route } from './lib/route.svelte';
   import { i18n } from './lib/locale.svelte';
   import { dialog } from './lib/dialog.svelte';
   import { mail } from './lib/mail.svelte';
@@ -9,7 +8,6 @@
   import { errorMessage } from './lib/errors';
   import { settings } from './lib/settings.svelte';
   import ListToolbar from './ListToolbar.svelte';
-  import SearchFilters from './SearchFilters.svelte';
   import { archiveMessages, flagMessages, folderLabel, moveMessages, removeMessages, spamMessages } from './lib/actions';
 
   const t = $derived(i18n.t);
@@ -31,14 +29,6 @@
   const anyUnflagged = $derived(selectedRows.some((m) => !m.flagged));
   const targets = $derived(mail.folders.filter((f) => f.selectable && f.name !== mail.folder));
   let swiped = false;
-  let searchTimer: ReturnType<typeof setTimeout> | undefined;
-  let searchInput: HTMLInputElement;
-
-  function onSearch(value: string, now = false) {
-    clearTimeout(searchTimer);
-    if (now) mail.search(value);
-    else searchTimer = setTimeout(() => mail.search(value), 350);
-  }
 
   const DRAG_TYPE = 'application/x-golub-messages';
 
@@ -199,37 +189,6 @@
 <svelte:window onkeydown={onKey} />
 
 <section class="list" aria-busy={mail.loading}>
-  <ListToolbar />
-  <form
-    class="search"
-    role="search"
-    onsubmit={(e) => {
-      e.preventDefault();
-      onSearch(searchInput.value, true);
-    }}
-  >
-    <div class="field">
-    <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
-    <input
-      bind:this={searchInput}
-      class="input"
-      type="search"
-      value={mail.query}
-      placeholder={t('search.placeholder')}
-      aria-label={t('search.label')}
-      oninput={(e) => onSearch(e.currentTarget.value)}
-      onkeydown={(e) => {
-        if (e.key === 'Escape') {
-          e.currentTarget.value = '';
-          onSearch('', true);
-        }
-      }}
-      dir="auto"
-      data-testid="search"
-    />
-    </div>
-    <SearchFilters />
-  </form>
   {#if bulk}
     <div class="page-header bulk" role="toolbar" aria-label={t('actions.label')} data-testid="bulk-bar">
       <span class="count" data-testid="bulk-count">{t('list.selected', { count: mail.selected.length })}</span>
@@ -337,6 +296,7 @@
       </button>
     </div>
   </header>
+  <ListToolbar />
 
   {#if mail.error}
     <p class="state error" role="alert">{errorMessage(t, mail.error)}</p>
@@ -467,43 +427,6 @@
       {/each}
     </ul>
   {/if}
-  {#if mail.quota}
-    {@const pct = Math.min(100, Math.round((mail.quota.used / mail.quota.limit) * 100))}
-    <!-- Storage per folder, with emptying and deleting, is one click away. -->
-    <a
-      class="quota"
-      href={u('/settings/folders')}
-      data-testid="quota"
-      title={t('quota.title', { percent: pct })}
-      onclick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
-        route.go('/settings/folders');
-      }}
-    >
-      <svg class="icon disk" viewBox="0 0 16 16" aria-hidden="true">
-        <ellipse cx="8" cy="4" rx="5.5" ry="2" /><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4" /><path
-          d="M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"
-        />
-      </svg>
-      <div
-        class="bar"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-label={t('quota.label')}
-      >
-        <div class="fill" class:warn={pct >= 80} class:full={pct >= 95} data-pct={Math.ceil(pct / 5) * 5}></div>
-      </div>
-      <span>
-        {t('quota.usage', {
-          used: formatSize(i18n.locale, mail.quota.used),
-          limit: formatSize(i18n.locale, mail.quota.limit),
-        })}
-      </span>
-    </a>
-  {/if}
 </section>
 
 <style>
@@ -513,10 +436,14 @@
     min-inline-size: 0;
     min-block-size: 0;
     block-size: 100%;
+    overflow: clip;
+    border-radius: inherit;
   }
   .page-header {
     flex: none;
-    padding-inline: var(--space-3);
+    min-block-size: 4.5rem;
+    padding-block-start: var(--space-2);
+    padding-inline: 1.35rem var(--space-3);
   }
   .page-title {
     overflow: hidden;
@@ -529,7 +456,8 @@
     gap: var(--space-1);
     flex: none;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
   }
   .pager span {
     margin-inline-end: var(--space-1);
@@ -540,7 +468,7 @@
     overflow-y: auto;
     list-style: none;
     margin: 0;
-    padding: 0 var(--space-2) var(--space-2);
+    padding: var(--space-1) var(--space-2) var(--space-2);
   }
   li {
     position: relative;
@@ -591,7 +519,10 @@
     align-items: center;
     gap: var(--space-1);
     padding-inline: var(--space-4) var(--space-2);
-    background: linear-gradient(to right, transparent, var(--color-bg) var(--space-4));
+    background: linear-gradient(to right, transparent, var(--color-hover) var(--space-4));
+  }
+  :global([dir='rtl']) .hover {
+    background: linear-gradient(to left, transparent, var(--color-hover) var(--space-4));
   }
   .hover .btn-icon {
     inline-size: 1.75rem;
@@ -621,132 +552,8 @@
   .hidden {
     display: none;
   }
-  .quota {
-    margin-block-start: auto;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex: none;
-    padding: var(--space-2) var(--space-3);
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-block-start: 1px solid var(--color-border);
-  }
-  .quota:hover {
-    color: var(--color-text);
-    background: var(--color-hover);
-  }
-  .disk {
-    inline-size: 1.1rem;
-    block-size: 1.1rem;
-    color: var(--color-text);
-  }
-  .bar {
-    flex: 1;
-    block-size: 0.375rem;
-    overflow: hidden;
-    background: var(--color-border);
-    border-radius: 999px;
-  }
-  .fill {
-    block-size: 100%;
-    background: var(--color-accent);
-  }
-  .fill.warn {
-    background: #d97706;
-  }
-  .fill.full {
-    background: var(--color-danger);
-  }
-  .fill[data-pct='0'] {
-    inline-size: 0%;
-  }
-  .fill[data-pct='5'] {
-    inline-size: 5%;
-  }
-  .fill[data-pct='10'] {
-    inline-size: 10%;
-  }
-  .fill[data-pct='15'] {
-    inline-size: 15%;
-  }
-  .fill[data-pct='20'] {
-    inline-size: 20%;
-  }
-  .fill[data-pct='25'] {
-    inline-size: 25%;
-  }
-  .fill[data-pct='30'] {
-    inline-size: 30%;
-  }
-  .fill[data-pct='35'] {
-    inline-size: 35%;
-  }
-  .fill[data-pct='40'] {
-    inline-size: 40%;
-  }
-  .fill[data-pct='45'] {
-    inline-size: 45%;
-  }
-  .fill[data-pct='50'] {
-    inline-size: 50%;
-  }
-  .fill[data-pct='55'] {
-    inline-size: 55%;
-  }
-  .fill[data-pct='60'] {
-    inline-size: 60%;
-  }
-  .fill[data-pct='65'] {
-    inline-size: 65%;
-  }
-  .fill[data-pct='70'] {
-    inline-size: 70%;
-  }
-  .fill[data-pct='75'] {
-    inline-size: 75%;
-  }
-  .fill[data-pct='80'] {
-    inline-size: 80%;
-  }
-  .fill[data-pct='85'] {
-    inline-size: 85%;
-  }
-  .fill[data-pct='90'] {
-    inline-size: 90%;
-  }
-  .fill[data-pct='95'] {
-    inline-size: 95%;
-  }
-  .fill[data-pct='100'] {
-    inline-size: 100%;
-  }
-  .search {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-3) var(--space-2);
-  }
-  .search .field {
-    position: relative;
-    flex: 1;
-    min-inline-size: 0;
-  }
-  .search .field .icon {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 0.625rem;
-    transform: translateY(-50%);
-    color: var(--color-text-muted);
-    pointer-events: none;
-  }
-  .search .input {
-    padding-inline-start: 2rem;
-  }
   .bulk {
-    background: var(--color-surface);
+    background: var(--color-hover);
   }
   .count {
     font-weight: 600;
@@ -769,9 +576,9 @@
       'dot who date'
       '. subject clip';
     column-gap: var(--space-2);
-    row-gap: 2px;
+    row-gap: 3px;
     align-items: center;
-    padding-block: 0.625rem;
+    padding-block: 0.7rem;
     padding-inline: var(--space-2) var(--space-3);
     color: var(--color-text-muted);
     text-decoration: none;
@@ -796,7 +603,7 @@
   .dot-btn {
     position: absolute;
     z-index: 1;
-    inset-block-start: 0.55rem;
+    inset-block-start: 0.62rem;
     inset-inline-start: calc(var(--space-2) - 0.35rem);
     display: grid;
     place-items: center;
@@ -815,7 +622,7 @@
     inline-size: 0.5rem;
     block-size: 0.5rem;
     border-radius: 999px;
-    background: var(--color-border);
+    background: transparent;
   }
   .dot-btn:hover .dot {
     background: var(--color-text-muted);
@@ -833,6 +640,7 @@
   }
   .unread .who {
     font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--color-unread);
   }
   time {
@@ -918,6 +726,12 @@
     margin-inline-start: auto;
     padding-block: 0.25rem;
     font-size: 0.85rem;
+  }
+  /* the dock lies over the end of the list on phones */
+  @media (max-width: 48rem) {
+    ul {
+      padding-block-end: 6.5rem;
+    }
   }
   .state {
     flex: 1;

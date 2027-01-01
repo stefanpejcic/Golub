@@ -2,6 +2,7 @@
 
 import { mount } from 'svelte';
 import './theme/tokens.css';
+import './theme/premium.css';
 import './app.css';
 import App from './App.svelte';
 import { brand } from './lib/brand.svelte';

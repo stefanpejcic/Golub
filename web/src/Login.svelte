@@ -1,11 +1,13 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+  import '@fontsource-variable/geist';
   import { i18n, LOCALES } from './lib/locale.svelte';
   import { session } from './lib/session.svelte';
   import { ApiError } from './lib/api';
   import { errorMessage } from './lib/errors';
   import LoginBird from './LoginBird.svelte';
   import Logo from './Logo.svelte';
+  import MailArt from './MailArt.svelte';
   import { brand } from './lib/brand.svelte';
   import { isBareAddress } from './lib/compose';
   import { loadMailbox } from './lib/inside';
@@ -59,162 +61,237 @@
 </script>
 
 <div class="screen">
-  <main>
+  <div class="side">
     <div class="brand" role="img" aria-label={brand.name}>
-      {#if brand.logo}
-        <Logo size={72} />
-      {:else}
-        <LoginBird mode={hideEyes ? (password ? 'cover' : 'peek') : 'open'} />
+      <Logo size={34} />
+      {#if !brand.logo}<span aria-hidden="true">{brand.name}</span>{/if}
+    </div>
+    <main>
+      <form onsubmit={submit} data-testid="login-form">
+        <h1>{t('login.title')}<span class="stop" class:bad={error} aria-hidden="true">.</span></h1>
+        <!-- the place of the message is always there, so the fields don't move -->
+        <div class="message">
+          {#if error}
+            <p class="error" role="alert" data-testid="login-error">{errorMessage(t, error)}</p>
+          {:else if demo}
+            <p data-testid="demo-hint">{t('demo.login_hint')}</p>
+          {/if}
+        </div>
+        <label>
+          <span>{t('login.email')}</span>
+          <input
+            class="input"
+            type="email"
+            name="email"
+            autocomplete="username"
+            required
+            bind:value={email}
+            oninput={() => loadMailbox()}
+          />
+        </label>
+        <label>
+          <span>{t('login.password')}</span>
+          <input
+            class="input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            bind:value={password}
+            onfocus={() => (hideEyes = true)}
+            onblur={() => (hideEyes = false)}
+          />
+        </label>
+        <button class="btn btn-primary" type="submit" disabled={busy}>
+          {busy ? t('login.submitting') : t('login.submit')}
+        </button>
+      </form>
+    </main>
+    <footer>
+      <a class="project" href="https://github.com/stefanpejcic/Golub" target="_blank" rel="noopener noreferrer" data-testid="login-project">
+        {t('login.project')}
+      </a>
+      <select
+        class="input language"
+        value={i18n.locale}
+        onchange={(e) => i18n.set(e.currentTarget.value)}
+        aria-label={t('settings.language')}
+        data-testid="lang-select"
+      >
+        {#each LOCALES as l (l)}
+          <option value={l}>{t(`language.${l}`)}</option>
+        {/each}
+      </select>
+      <ThemeSwitch />
+    </footer>
+  </div>
+  <!-- the box lights up letter by letter while someone signs in -->
+  <div class="stage on-dark">
+    <div class="scene">
+      <MailArt lit={Math.min(8, password.length)} on={busy || password.length > 0} />
+      {#if !brand.logo}
+        <div class="bird"><LoginBird mode={hideEyes ? (password ? 'cover' : 'peek') : 'open'} size={128} /></div>
       {/if}
     </div>
-    <form class="card" onsubmit={submit} data-testid="login-form">
-      <h1>{t('login.title')}</h1>
-      {#if demo}
-        <p class="demo-hint" data-testid="demo-hint">{t('demo.login_hint')}</p>
-      {/if}
-      {#if error}
-        <p class="error" role="alert" data-testid="login-error">{errorMessage(t, error)}</p>
-      {/if}
-      <label>
-        <span>{t('login.email')}</span>
-        <input
-          class="input"
-          type="email"
-          name="email"
-          autocomplete="username"
-          required
-          bind:value={email}
-          oninput={() => loadMailbox()}
-        />
-      </label>
-      <label>
-        <span>{t('login.password')}</span>
-        <input
-          class="input"
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          required
-          bind:value={password}
-          onfocus={() => (hideEyes = true)}
-          onblur={() => (hideEyes = false)}
-        />
-      </label>
-      <button class="btn btn-primary" type="submit" disabled={busy}>
-        {busy ? t('login.submitting') : t('login.submit')}
-      </button>
-    </form>
-    <select
-      class="input language"
-      value={i18n.locale}
-      onchange={(e) => i18n.set(e.currentTarget.value)}
-      aria-label={t('settings.language')}
-      data-testid="lang-select"
-    >
-      {#each LOCALES as l (l)}
-        <option value={l}>{t(`language.${l}`)}</option>
-      {/each}
-    </select>
-  </main>
-  <footer>
-    <ThemeSwitch />
-    <a class="project" href="https://github.com/stefanpejcic/Golub" target="_blank" rel="noopener noreferrer" data-testid="login-project">
-      {t('login.project')}
-    </a>
-  </footer>
+  </div>
 </div>
 
 <style>
-  /* The login page stays on system fonts so it does not wait for, or swap to, the web font. */
   .screen {
-    font-family: var(--font-system);
-    display: flex;
-    flex-direction: column;
-    min-block-size: 100vh;
-    box-sizing: border-box;
-    border-block-start: 3px solid transparent;
-    border-image: var(--band) 1;
-    /* a soft glow of the accent behind the card, like the hero on golubmail.com */
-    background:
-      radial-gradient(40rem 24rem at 50% 40%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
-      var(--color-surface);
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    min-block-size: 100svh;
+    background: var(--color-bg);
   }
-  main {
-    flex: 1;
+  .side {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-    padding: var(--space-4);
+    min-inline-size: 0;
+    padding: 2.3rem clamp(1.75rem, 4vw, 4.5rem);
   }
   .brand {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
-    font-size: 1.5rem;
+    gap: 0.7rem;
+    font-size: 1.3rem;
     font-weight: 600;
+    letter-spacing: -0.02em;
   }
-  .card {
-    inline-size: min(100%, 24rem);
-    padding: var(--space-4);
+  main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    padding-block: 2rem;
+  }
+  form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
+    gap: 1.3rem;
+    inline-size: 100%;
+    max-inline-size: 27rem;
   }
   h1 {
     margin: 0;
-    font-size: 1.375rem;
+    font-size: clamp(2.6rem, 4.2vw, 3.9rem);
+    line-height: 1.02;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  :global([dir='rtl']) h1 {
+    letter-spacing: 0;
+  }
+  .stop {
+    color: var(--color-accent);
+  }
+  .stop.bad {
+    color: var(--color-danger);
+  }
+  .message {
+    min-block-size: 3.2rem;
+    line-height: 1.6rem;
+    color: var(--color-text-muted);
+  }
+  .message p {
+    margin: 0;
+  }
+  .error {
+    padding-inline-start: 0.85rem;
+    color: var(--color-text);
+    border-inline-start: 2px solid var(--color-danger);
   }
   label {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: 0.45rem;
     font-weight: 500;
   }
+  form .input,
   .btn-primary {
-    padding-block: 0.5rem;
-  }
-  .language {
-    inline-size: auto;
-    margin-block-start: calc(-1 * var(--space-2));
-    padding-block: 0.3rem;
-    color: var(--color-text-muted);
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-    cursor: pointer;
-  }
-  .error {
-    margin: 0;
-    color: var(--color-danger);
-  }
-  .demo-hint {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
+    block-size: 48px;
+    font-size: 1.07rem;
+    border-radius: 10px;
   }
   footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3);
+    gap: var(--space-2) var(--space-3);
   }
   .project {
-    font-size: 0.85rem;
+    margin-inline-end: auto;
     color: var(--color-text-muted);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .project:hover {
     color: var(--color-text);
-    text-decoration: underline;
+  }
+  .language {
+    inline-size: auto;
+    padding-block: 0.35rem;
+    color: var(--color-text-muted);
+    background: transparent;
+    border-color: transparent;
+    cursor: pointer;
+  }
+  .stage {
+    position: sticky;
+    inset-block-start: var(--gap);
+    display: grid;
+    place-items: center;
+    block-size: calc(100svh - 2 * var(--gap));
+    margin: var(--gap);
+    margin-inline-start: 0;
+    overflow: hidden;
+    background: var(--stage);
+    border-radius: var(--radius-panel);
+  }
+  .scene {
+    position: relative;
+    inline-size: min(112%, 66rem);
+  }
+  .scene :global(.art) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+  /* the pigeon stands on the near edge of the box */
+  .bird {
+    position: absolute;
+    inset-block-start: 17%;
+    left: 15%;
+    inline-size: 23%;
+  }
+  .bird :global(svg) {
+    inline-size: 100%;
+    block-size: auto;
+  }
+  @media (max-width: 73rem) {
+    .screen {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+    }
+    .side {
+      flex: 1;
+      padding: 1.5rem 1.7rem;
+    }
+    main {
+      align-items: flex-start;
+      padding-block: 1.75rem;
+    }
+    form {
+      max-inline-size: none;
+      gap: 1.1rem;
+    }
+    .stage {
+      position: relative;
+      inset: auto;
+      block-size: 15rem;
+      margin: var(--gap) var(--gap) 0;
+    }
+    .scene {
+      inline-size: 29rem;
+    }
   }
 </style>

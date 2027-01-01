@@ -8,6 +8,7 @@
   import { ApiError } from './lib/api';
   import { errorMessage } from './lib/errors';
   import { contacts, formatAddress, type Book, type Contact } from './lib/contacts.svelte';
+  import PageHead from './PageHead.svelte';
 
   const t = $derived(i18n.t);
   type View = { kind: 'all' } | { kind: 'group'; name: string } | { kind: 'collected' };
@@ -143,15 +144,12 @@
 </script>
 
 <div class="page" data-testid="contacts">
-  <header class="page-header">
-    <h1 class="page-title">{t('contacts.title')}</h1>
-    <div class="actions">
+  <PageHead title={t('contacts.title')}>
       <input bind:this={fileInput} type="file" accept=".vcf,text/vcard,text/x-vcard" hidden onchange={importFile} data-testid="contacts-import-file" />
       <button type="button" class="btn" disabled={busy} onclick={() => fileInput.click()} data-testid="contacts-import">{t('contacts.import')}</button>
       <a class="btn" href={exportUrl} download data-testid="contacts-export">{t('contacts.export')}</a>
       <button type="button" class="btn btn-primary" onclick={() => ((view = view.kind === 'collected' ? { kind: 'all' } : view), edit(null))} data-testid="contact-new">{t('contacts.new')}</button>
-    </div>
-  </header>
+  </PageHead>
 
   <div class="cols">
     <nav class="groups" aria-label={t('contacts.groups')}>
@@ -258,18 +256,11 @@
     block-size: 100%;
     min-block-size: 0;
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-inline-start: auto;
-  }
   .cols {
     display: grid;
     flex: 1;
     grid-template-columns: 13rem minmax(14rem, 22rem) minmax(0, 1fr);
     min-block-size: 0;
-    border-block-start: 1px solid var(--color-border);
   }
   .groups,
   .list,
@@ -286,9 +277,8 @@
     margin: var(--space-4) 0 var(--space-1);
     padding-inline: var(--space-2);
     color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 500;
   }
   .groups button,
   .contact {
@@ -450,6 +440,12 @@
     }
     .editor {
       overflow: visible;
+    }
+  }
+  /* the dock lies over the end of the page on phones */
+  @media (max-width: 48rem) {
+    .cols {
+      padding-block-end: 7rem;
     }
   }
 </style>

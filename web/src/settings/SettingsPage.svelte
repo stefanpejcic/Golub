@@ -9,15 +9,14 @@
   import About from '../About.svelte';
   import ShortcutsSection from './ShortcutsSection.svelte';
   import PgpSection from './PgpSection.svelte';
+  import PageHead from '../PageHead.svelte';
 
   const t = $derived(i18n.t);
   const section = $derived(route.settingsSection ?? 'general');
 </script>
 
 <div class="page" data-testid="settings">
-  <header class="page-header">
-    <h1 class="page-title" data-testid="settings-title">{t(`settings.section.${section}`)}</h1>
-  </header>
+  <PageHead title={t(`settings.section.${section}`)} testid="settings-title" />
   <div class="body" aria-busy={!settings.loaded}>
     {#if !settings.loaded}
       <span></span>
@@ -49,6 +48,11 @@
   .body {
     flex: 1;
     overflow-y: auto;
-    padding: var(--space-4);
+    padding: 1.5rem 2.75rem 3rem;
+  }
+  @media (max-width: 48rem) {
+    .body {
+      padding: var(--space-3) var(--space-4) 7rem;
+    }
   }
 </style>

@@ -470,6 +470,7 @@
     </div>
   </header>
 
+  <div class="sheet">
   <div class="headers">
     <label class="row">
       <span class="label">{t('compose.from')}</span>
@@ -631,6 +632,7 @@
   {#if session.info && identity && identity.email.toLowerCase() !== session.info.email.toLowerCase()}
     <p class="hint">{t('compose.identity_hint')}</p>
   {/if}
+  </div>
 </div>
 
 <style>
@@ -639,6 +641,14 @@
     flex-direction: column;
     block-size: 100%;
     min-block-size: 0;
+  }
+  .page-header {
+    flex: none;
+    min-block-size: 5.5rem;
+    padding-inline: 2rem var(--space-4);
+  }
+  .page-title {
+    font-size: 2.3rem;
   }
   .actions {
     display: flex;
@@ -649,8 +659,34 @@
     color: var(--color-text-muted);
     font-size: 0.8rem;
   }
+  .sheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    margin: 0 12px 12px;
+    overflow: clip;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
   .headers {
+    padding-block-start: var(--space-2);
     padding-inline: var(--space-4);
+  }
+  @media (max-width: 48rem) {
+    .page-header {
+      flex-wrap: wrap;
+      padding-block: var(--space-3);
+      padding-inline: var(--space-3);
+    }
+    .page-title {
+      font-size: 1.9rem;
+    }
+    .sheet {
+      margin-inline: 8px;
+    }
   }
   .row {
     display: flex;
@@ -794,9 +830,10 @@
     min-block-size: 16rem;
     overflow-y: auto;
     padding: var(--space-4);
-    line-height: 1.55;
+    font-size: 1.05rem;
+    line-height: 1.6;
     color: var(--color-text);
-    background: var(--color-bg);
+    background: var(--color-surface-raised);
     outline: none;
     overflow-wrap: anywhere;
   }

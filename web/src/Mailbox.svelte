@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import { u } from './lib/base';
-  import '@fontsource-variable/inter';
+  import { MediaQuery } from 'svelte/reactivity';
+  import '@fontsource-variable/geist';
   import { i18n } from './lib/locale.svelte';
   import { mail } from './lib/mail.svelte';
   import FolderList from './FolderList.svelte';
@@ -25,9 +26,16 @@
   import Contacts from './Contacts.svelte';
   import Compose from './Compose.svelte';
   import Resizer from './Resizer.svelte';
+  import MailSearch from './MailSearch.svelte';
+  import MailHero from './MailHero.svelte';
+  import Quota from './Quota.svelte';
+  import Dock from './Dock.svelte';
   import { clamp, LIMITS, loadColumns, saveColumns, type Columns } from './lib/resize';
 
   const t = $derived(i18n.t);
+
+  const wide = new MediaQuery('min-width: 75rem');
+  const inMail = $derived(!route.settingsSection && !route.compose && !route.contacts);
 
   let root: HTMLDivElement;
   let aside = $state<HTMLElement>();
@@ -95,10 +103,10 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && ui.drawer && ui.close()} />
 
 <div bind:this={root} class="mailbox" class:drawer-open={ui.drawer} class:custom={columns !== null} class:has-message={mail.uid !== null} class:in-settings={route.settingsSection !== null}>
-  <div class="mobile-bar">
+  <div class="bar on-dark">
     <button
       type="button"
-      class="btn btn-icon"
+      class="btn btn-icon drawer-btn"
       aria-label={t('layout.menu')}
       aria-expanded={ui.drawer}
       onclick={() => ui.toggle()}
@@ -106,16 +114,18 @@
     >
       <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" /></svg>
     </button>
-    {#if route.settingsSection || route.compose || route.contacts}
-      <span class="mobile-title">{mobileTitle}</span>
+    {#if inMail}
+      <div class="pick"><FolderSelect /></div>
+      <MailSearch />
     {:else}
-      <FolderSelect />
+      <span class="bar-title">{mobileTitle}</span>
     {/if}
+    {#if wide.current}<div class="bar-end"><Quota /></div>{/if}
   </div>
   {#if ui.drawer}
     <button type="button" class="backdrop" aria-label={t('layout.close_menu')} onclick={() => ui.close()} data-testid="drawer-backdrop"></button>
   {/if}
-  <aside bind:this={aside} data-testid="sidebar">
+  <aside class="on-dark" bind:this={aside} data-testid="sidebar">
     <Resizer
       label={t('layout.resize_sidebar')}
       testid="resize-sidebar"
@@ -130,6 +140,7 @@
       <div class="sidebar-logo" data-testid="sidebar-logo"><Logo size={32} /></div>
     {/if}
     <div class="account">
+      <span class="initial" aria-hidden="true">{session.info?.email?.[0] ?? ''}</span>
       <span class="email" data-testid="user-email" title={session.info?.email}>{session.info?.email}</span>
       <a
         class="cog"
@@ -198,6 +209,7 @@
         <FolderList />
       {/if}
     </div>
+    {#if !wide.current && mail.quota}<div class="side-quota"><Quota /></div>{/if}
     <Prefs />
   </aside>
   {#if route.settingsSection}
@@ -228,47 +240,65 @@
     />
   </main>
   <section class="preview-pane">
-    {#if mail.selected.length > 1}
-      <div class="placeholder" data-testid="multi-selected">
-        <Logo size={120} variant="mascot" />
-        <p>{t('list.selected', { count: mail.selected.length })}</p>
-      </div>
-    {:else if mail.uid !== null}
-      <MessageView />
+    {#if mail.selected.length > 1 || mail.uid === null}
+      <MailHero />
     {:else}
-      <div class="placeholder" data-testid="no-message">
-        <Logo size={120} variant="mascot" />
-        <p>{t('message.none_selected')}</p>
-      </div>
+      <MessageView />
     {/if}
   </section>
   {/if}
+  {#if !route.compose && mail.uid === null}<Dock />{/if}
 </div>
 
 <Toast />
 <Dialog />
 
 <style>
+  /* One dark frame around the page, the content is a light panel set into it. */
   .mailbox {
-    /* the colour band along the top of golubmail.com */
-    border-block-start: 3px solid transparent;
-    border-image: var(--band) 1;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: var(--columns, fit-content(28rem) minmax(20rem, 26rem) minmax(0, 1fr));
+    grid-template-columns: var(--columns, fit-content(28rem) minmax(20rem, 27rem) minmax(0, 1fr));
+    grid-template-rows: var(--bar-height) minmax(0, 1fr);
     block-size: 100vh;
+    padding-block-end: var(--gap);
+    padding-inline-end: var(--gap);
+    background:
+      var(--shell-light),
+      var(--shell);
   }
   aside {
     position: relative;
+    grid-row: 1 / -1;
     display: flex;
     flex-direction: column;
     min-block-size: 0;
     min-inline-size: 0;
-    background: var(--color-surface);
   }
   /* The default width fits the address; once the user drags, their width wins and content shrinks. */
   .mailbox:not(.custom) aside {
     min-inline-size: var(--sidebar-width);
+  }
+  .bar {
+    /* the filters and menus of the bar open over the panel */
+    position: relative;
+    z-index: 20;
+    grid-row: 1;
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: 0 var(--space-2);
+  }
+  .bar-title {
+    padding-inline-start: var(--space-2);
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-end {
+    margin-inline-start: auto;
   }
   .sidebar-logo {
     display: flex;
@@ -279,20 +309,31 @@
     max-inline-size: 100%;
   }
   .account {
-    margin-block-start: var(--space-3);
     display: flex;
-    align-items: stretch;
-    margin-inline: var(--space-2);
-    color: var(--color-text);
+    align-items: center;
+    gap: 0.7rem;
+    block-size: var(--bar-height);
+    flex: none;
+    padding-inline: 0.85rem var(--space-2);
+  }
+  .initial {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
     font-weight: 600;
-    background: var(--color-hover);
-    border-radius: var(--radius);
+    text-transform: uppercase;
+    color: var(--color-primary-text);
+    background: var(--color-primary);
+    border-radius: 50%;
   }
   .email {
     flex: 1;
     min-inline-size: 0;
-    padding: 0.6rem var(--space-3);
     overflow: hidden;
+    font-weight: 600;
+    color: #fafafa;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -300,36 +341,37 @@
     display: grid;
     place-items: center;
     flex: none;
-    inline-size: 2.75rem;
-    color: var(--color-text);
-    border-inline-start: 1px solid var(--color-border);
-    border-start-end-radius: var(--radius);
-    border-end-end-radius: var(--radius);
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    color: var(--color-text-muted);
+    border-radius: var(--radius);
   }
   .cog:hover,
   .cog[aria-current='page'] {
-    color: var(--color-accent);
-    background: var(--color-hover);
+    color: #fff;
+    background: var(--color-selected);
   }
   .gear {
     inline-size: 1.25rem;
     block-size: 1.25rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.2;
+    stroke-width: 1.8;
   }
   .gear .teeth {
-    stroke-width: 3.2;
+    stroke-width: 2.8;
   }
   .compose-btn {
-    padding: var(--space-3) var(--space-2) 0;
+    padding: var(--space-1) 0.6rem 0.6rem;
+    border-block-end: 1px solid rgb(255 255 255 / 0.06);
   }
   .nav-link {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    margin-block-start: var(--space-2);
-    padding: var(--space-2);
+    gap: 0.7rem;
+    margin-block-start: 0.6rem;
+    padding: 0.6rem;
+    font-weight: 500;
     color: var(--color-text);
     text-decoration: none;
     border-radius: var(--radius);
@@ -338,13 +380,14 @@
     background: var(--color-hover);
   }
   .nav-link[aria-current='page'] {
-    background: var(--color-selected);
     font-weight: 600;
+    color: #fff;
+    background: var(--color-selected);
   }
   .compose-btn .btn {
     inline-size: 100%;
     min-inline-size: 0;
-    padding-block: 0.5rem;
+    padding-block: 0.65rem;
     overflow: hidden;
     text-decoration: none;
   }
@@ -352,38 +395,38 @@
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;
-    padding: var(--space-2);
+    padding: 0.6rem;
+    scrollbar-color: #4a4a4a transparent;
+  }
+  .side-quota {
+    display: grid;
+    padding-inline: 0.6rem;
+  }
+  .list-pane,
+  .preview-pane,
+  .settings-pane {
+    grid-row: 2;
+    min-block-size: 0;
+    min-inline-size: 0;
+    background: var(--color-bg);
   }
   .list-pane {
     position: relative;
-    min-block-size: 0;
+    border-start-start-radius: var(--radius-panel);
+    border-end-start-radius: var(--radius-panel);
     border-inline-end: 1px solid var(--color-border);
-    background: var(--color-bg);
   }
   .settings-pane {
     grid-column: 2 / -1;
-    min-block-size: 0;
-    min-inline-size: 0;
+    overflow: clip;
+    border-radius: var(--radius-panel);
   }
   .preview-pane {
     display: flex;
     flex-direction: column;
-    min-block-size: 0;
     overflow-y: auto;
-  }
-  .placeholder {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
-    color: var(--color-text-muted);
-    opacity: 0.8;
-  }
-  .placeholder :global(.logo) {
-    opacity: 0.35;
-    filter: grayscale(0.4);
+    border-start-end-radius: var(--radius-panel);
+    border-end-end-radius: var(--radius-panel);
   }
   /* Too narrow for three columns: show either the list or the open message. */
   @media (max-width: 64rem) {
@@ -393,12 +436,17 @@
     .list-pane {
       border-inline-end: none;
     }
+    .list-pane,
+    .preview-pane {
+      border-radius: var(--radius-panel);
+    }
     .mailbox:not(.has-message) .preview-pane,
     .mailbox.has-message .list-pane {
       display: none;
     }
   }
-  .mobile-bar,
+  .drawer-btn,
+  .pick,
   .backdrop {
     display: none;
   }
@@ -408,29 +456,45 @@
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
       block-size: 100dvh;
+      padding: 0;
     }
-    .mobile-bar {
+    .bar {
+      grid-column: 1;
+      flex-wrap: wrap;
+      padding: var(--space-2) 12px 12px;
+    }
+    .drawer-btn {
+      display: inline-flex;
+      background: none;
+      border-color: transparent;
+    }
+    .pick {
       display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
-      background: var(--color-surface);
+      flex: 1;
+      min-inline-size: 0;
     }
-    .mobile-title {
-      overflow: hidden;
+    .bar :global(.search) {
+      flex: 1 0 100%;
+      max-inline-size: none;
+    }
+    .has-message .bar :global(.search) {
+      display: none;
+    }
+    .bar-title {
+      padding-inline-start: 0;
       font-weight: 600;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     aside {
       position: fixed;
       z-index: 40;
       inset-block: 0;
       inset-inline-start: 0;
-      inline-size: min(85vw, 20rem);
+      inline-size: min(85vw, 21rem);
+      background:
+        var(--shell-light),
+        var(--shell);
       transform: translateX(-100%);
-      transition: transform 0.2s ease;
-      box-shadow: var(--shadow);
+      transition: transform 0.25s var(--ease-out);
     }
     :global([dir='rtl']) aside {
       transform: translateX(100%);
@@ -440,6 +504,7 @@
     }
     .drawer-open aside {
       transform: none;
+      box-shadow: var(--shadow);
     }
     .backdrop {
       display: block;
@@ -447,15 +512,14 @@
       z-index: 35;
       inset: 0;
       padding: 0;
-      background: rgb(0 0 0 / 0.4);
+      background: rgb(0 0 0 / 0.6);
       border: none;
     }
     .list-pane,
     .preview-pane,
     .settings-pane {
-      grid-row: 2;
       grid-column: 1;
-      border-inline-end: none;
+      border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     }
   }
   @media (max-width: 48rem) and (prefers-reduced-motion: reduce) {
