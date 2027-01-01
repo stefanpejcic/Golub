@@ -5,7 +5,6 @@
   import { session } from './lib/session.svelte';
   import { ApiError } from './lib/api';
   import { errorMessage } from './lib/errors';
-  import LoginBird from './LoginBird.svelte';
   import Logo from './Logo.svelte';
   import MailArt from './MailArt.svelte';
   import { brand } from './lib/brand.svelte';
@@ -20,7 +19,6 @@
   // a long random-looking password, so browsers don't flag it as weak or breached and ask to change it
   let password = $state(demo ? 'Golub-demo-7rQ!x9Lp#2026' : '');
   let busy = $state(false);
-  let hideEyes = $state(false);
   let error = $state(takeUrlError());
 
   // SSO failures arrive as ?error=code; show once, then clean the URL.
@@ -98,8 +96,6 @@
             autocomplete="current-password"
             required
             bind:value={password}
-            onfocus={() => (hideEyes = true)}
-            onblur={() => (hideEyes = false)}
           />
         </label>
         <button class="btn btn-primary" type="submit" disabled={busy}>
@@ -129,9 +125,6 @@
   <div class="stage on-dark">
     <div class="scene">
       <MailArt lit={Math.min(8, password.length)} on={busy || password.length > 0} />
-      {#if !brand.logo}
-        <div class="bird"><LoginBird mode={hideEyes ? (password ? 'cover' : 'peek') : 'open'} size={128} /></div>
-      {/if}
     </div>
   </div>
 </div>
@@ -251,21 +244,9 @@
     border-radius: var(--radius-panel);
   }
   .scene {
-    position: relative;
     inline-size: min(112%, 66rem);
   }
   .scene :global(.art) {
-    inline-size: 100%;
-    block-size: auto;
-  }
-  /* the pigeon stands on the near edge of the box */
-  .bird {
-    position: absolute;
-    inset-block-start: 17%;
-    left: 15%;
-    inline-size: 23%;
-  }
-  .bird :global(svg) {
     inline-size: 100%;
     block-size: auto;
   }
