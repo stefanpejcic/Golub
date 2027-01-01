@@ -88,6 +88,8 @@ const rel = releases();
 const latest = rel[0] ?? { version: '0.0.0', date: new Date().toISOString().slice(0, 10) };
 const langs = languages();
 const cta = readFileSync(join(here, 'cta.html'), 'utf8').replace(/^<!--.*-->\n/gm, '');
+// the big drawing of the home page hero
+const hero = readFileSync(join(here, 'hero.html'), 'utf8').replace(/^<!--.*-->\n/gm, '');
 // the footer's Ask AI links open each assistant with this question already typed
 const aiQuestion = `What is Golub (${origin}/), what are its main features, and how does it compare to Roundcube and SnappyMail?`;
 const askAI = readFileSync(join(here, 'ask-ai.html'), 'utf8').replace(/^<!--.*-->\n/gm, '').replaceAll('{{ai-question}}', encodeURIComponent(aiQuestion));
@@ -98,6 +100,7 @@ const vars = {
   version: latest.version,
   minor: latest.version.split('.').slice(0, 2).join('.'),
   'ask-ai': askAI,
+  hero,
   date: date(latest.date),
   'iso-date': latest.date,
   stars: starCount === null ? 'GitHub' : `★ ${starCount.toLocaleString('en-US')}`,
@@ -365,7 +368,7 @@ for (const [i, d] of allDocs.entries()) {
     prev ? `<a class="prev" href="${docUrl(prev)}">${arrow('prev')}<span><small>Previous</small>${esc(prev.title)}</span></a>` : '<span></span>'
   }${next ? `<a class="next" href="${docUrl(next)}"><span><small>Next</small>${esc(next.title)}</span>${arrow('next')}</a>` : ''}</nav>`;
   searchIndex.push({ url: path, title: d.title, headings: heads.map((h) => ({ id: h.id, text: h.text })), text: text(d.html).replace(/\s+/g, ' ').slice(0, 4000) });
-  const content = `      <header class="page-head waves">
+  const content = `      <header class="page-head plain">
         <div class="wrap">
           <h1>${esc(d.title)}</h1>
           ${crumbs(d)}

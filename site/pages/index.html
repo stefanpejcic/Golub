@@ -1,12 +1,12 @@
 <!--meta {"description":"Fast, private, open-source webmail for any IMAP and SMTP server. One 7 MB container, no database, no tracking. A lightweight Roundcube alternative.","nav":"home"} -->
 
-      <section class="b-hero">
-        <div class="wrap">
-          <h1>Fast, <span class="b-mark">private</span> webmail for your own mail server.</h1>
-          <div class="b-top">
-            <div>
-              <p class="lead">Golub is an open-source webmail client that runs next to Dovecot, Postfix or any IMAP and SMTP server. One small container, no PHP, no database, and nothing that tracks your users.</p>
-              <div class="actions">
+      <section class="g-stage g-hero">
+        <div class="wrap g-hero-in">
+          <div>
+            <a class="g-version" href="/changelog/"><strong>Golub {{version}}</strong> {{date}} · GPL-3.0</a>
+            <h1>Fast, private webmail for your own mail server<span class="g-dot">.</span></h1>
+            <p class="lead">Golub is an open-source webmail client that runs next to Dovecot, Postfix or any IMAP and SMTP server. One small container, no PHP, no database, and nothing that tracks your users.</p>
+            <div class="actions">
                 <a class="btn btn-primary btn-lg" href="https://demo.golubmail.com/" target="_blank" rel="noopener">Try the live demo<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2.5h4.5V7M13.5 2.5 7 9" /><path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" /></svg></a>
                 <div class="b-install">
                   <span>Install on</span>
@@ -15,13 +15,21 @@
                   <a href="/download/"><img src="/logos/docker.svg" alt="" width="18" height="18" />Standalone</a>
                 </div>
               </div>
-            </div>
-            <div class="b-facts">
-              <span><strong>Golub {{version}}</strong>, {{date}} · <a href="/changelog/">Changelog</a></span>
-              <span><span class="b-wide">Free software, </span>GPL-3.0</span>
-              <a class="b-image" href="https://github.com/stefanpejcic/Golub/pkgs/container/golub"><img src="/logos/docker.svg" alt="" width="18" height="18" />Docker image</a>
-            </div>
           </div>
+          <div class="g-art">{{hero}}</div>
+        </div>
+        <div class="b-stats" aria-label="At a glance">
+        <div class="wrap b-stats-grid">
+          <div><strong>7.1 MB</strong><span>container image</span></div>
+          <div><strong>4.6 MB</strong><span>memory at idle</span></div>
+          <div><strong>1</strong><span>IMAP connection per user</span></div>
+          <div><strong>320 ms</strong><span>to open a message</span></div>
+        </div>
+      </div>
+      </section>
+
+      <section class="g-shots">
+        <div class="wrap">
           <div class="b-stage slider" data-slider aria-roledescription="carousel" aria-label="Golub screenshots">
             <div class="frame slides">
               <img src="/screens/inbox-dark.jpg" alt="The mailbox in the dark theme" width="1440" height="900" fetchpriority="high" data-slide="0" />
@@ -82,20 +90,11 @@
         </div>
       </section>
 
-      <section class="b-stats" aria-label="At a glance">
-        <div class="wrap b-stats-grid">
-          <div><strong>7.1 MB</strong><span>container image</span></div>
-          <div><strong>4.6 MB</strong><span>memory at idle</span></div>
-          <div><strong>1</strong><span>IMAP connection per user</span></div>
-          <div><strong>320 ms</strong><span>to open a message</span></div>
-        </div>
-      </section>
-      </div>
 
       <section class="b-section">
         <div class="wrap">
-          <h2>Everything your users expect from their mailbox.</h2>
-          <p class="b-sub">Threads, search, encryption and contacts in the browser. Settings, contacts and signatures are saved in the user's own mailbox, so <span class="b-mark" style="--c: #a78bfa">the server keeps nothing</span>.</p>
+          <h2 class="b-full">Everything your users expect from their mailbox<span class="g-dot">.</span></h2>
+          <p class="b-sub">Threads, search, encryption and contacts in the browser. Settings, contacts and signatures are saved in the user's own mailbox, so the server keeps nothing.</p>
           <div class="b-cards">
             <a class="b-card" href="/docs/using-golub/#the-message-list">
               <div class="b-ui" aria-hidden="true">
@@ -203,56 +202,36 @@
 
       <section class="b-section" style="padding-top: 0">
         <div class="wrap">
-          <h2>And what it does differently.</h2>
+          <h2 class="b-full">And what it does differently<span class="g-dot">.</span></h2>
           <p class="b-sub">Choices that make Golub easier to run, move and trust than a typical webmail.</p>
           <div class="b-cards">
             <a class="b-card" href="/docs/settings/">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-row"><svg class="icon" viewBox="0 0 16 16"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z" /></svg><span>golub-settings</span><span class="b-muted">hidden</span></div>
-                <div class="b-row"><svg class="icon" viewBox="0 0 16 16"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z" /></svg><span>golub-contacts</span><span class="b-muted">hidden</span></div>
-                <div class="b-row"><svg class="icon" viewBox="0 0 16 16"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z" /></svg><span>golub-pgp</span><span class="b-muted">hidden</span></div>
-              </div>
+              <img class="g-obj" src="/images/art/emails.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>Settings live in the mailbox</h3>
               <p>Settings, signatures, contacts and PGP keys are kept in hidden folders on the IMAP server, not in the webmail. Move the account to another server and they come along.</p>
             </a>
             <a class="b-card" href="/about/#hosting">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-row"><span class="dot"></span><span>alex@golub.example</span><span class="b-muted">1 connection</span></div>
-                <div class="b-row"><span></span><span class="b-muted">2,000 requests, 10 users</span><strong>10 logins</strong></div>
-              </div>
+              <img class="g-obj" src="/images/art/cluster.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>One IMAP connection per user</h3>
               <p>The connection stays open and is reused, instead of a new IMAP login on every click. Less load on the mail server and no "too many connections" with several tabs open.</p>
             </a>
             <a class="b-card" href="/docs/updating/">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-row"><span></span><span>Database</span><span class="b-muted">none</span></div>
-                <div class="b-row"><span></span><span>Files written</span><span class="b-muted">none</span></div>
-                <div class="b-row"><span></span><span>Session</span><span class="b-muted">encrypted cookie</span></div>
-              </div>
+              <img class="g-obj" src="/images/art/cache.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>Nothing to back up</h3>
               <p>No database and no files written at runtime. Updating is replacing the container; there is no migration to run and no user data on the webmail server.</p>
             </a>
             <a class="b-card" href="/docs/installation/">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-search b-mono">ghcr.io/stefanpejcic/golub</div>
-                <div class="b-sig"><svg class="icon" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7" /></svg>7.1 MB · amd64, arm64 · signed</div>
-              </div>
+              <img class="g-obj" src="/images/art/containers.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>One small container</h3>
               <p>A single Go binary with the interface built in. No PHP, no web server in front, signed with cosign and shipped with an SBOM.</p>
             </a>
             <a class="b-card" href="/about/#privacy">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-notice"><span>HTML cleaned</span><span class="btn">Sandboxed</span></div>
-                <div class="b-muted">On the server, no scripts, strict CSP</div>
-              </div>
+              <img class="g-obj" src="/images/art/security.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>Mail shown safely</h3>
               <p>HTML is sanitized on the server before the browser sees it, then shown in a sandboxed frame. Unsubscribe requests are sent by the server, not the reader's browser.</p>
             </a>
             <a class="b-card" href="/about/#privacy">
-              <div class="b-ui" aria-hidden="true">
-                <div class="b-row"><span></span><span>User-Agent, X-Mailer</span><span class="b-muted">not added</span></div>
-                <div class="b-row"><span></span><span>Read receipt</span><span class="b-muted">asked each time</span></div>
-              </div>
+              <img class="g-obj" src="/images/art/domains.svg" alt="" width="200" height="168" loading="lazy" />
               <h3>Nothing about the sender leaks</h3>
               <p>Outgoing mail carries no webmail headers, read receipts are never sent silently, and the site loads nothing from third parties.</p>
             </a>
@@ -265,13 +244,13 @@
           <div class="b-bench-text">
             <p class="b-big" aria-hidden="true"><span data-big>10</span><span data-suffix>&times;</span></p>
             <div class="b-say" data-say>
-              <h2><span class="b-mark">A tenth of the memory</span> Roundcube needs.</h2>
+              <h2>A tenth of the memory Roundcube needs.</h2>
               <p class="b-sub" style="margin: 0">4.6 MB at idle, where Roundcube needs 47 MB and Afterlogic 478 MB with its database.</p>
             </div>
           </div>
           <div class="bars" style="grid-template-columns: 1fr">
             <figure data-big="10" data-suffix="×">
-              <template><h2><span class="b-mark">A tenth of the memory</span> Roundcube needs.</h2><p class="b-sub" style="margin: 0">4.6 MB at idle, where Roundcube needs 47 MB and Afterlogic 478 MB with its database.</p></template>
+              <template><h2>A tenth of the memory Roundcube needs.</h2><p class="b-sub" style="margin: 0">4.6 MB at idle, where Roundcube needs 47 MB and Afterlogic 478 MB with its database.</p></template>
               <figcaption>Memory at idle <span>smaller is better</span></figcaption>
               <ul>
                 <li class="us" style="--v: 1%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>4.6 MB</b></li>
@@ -281,7 +260,7 @@
               </ul>
             </figure>
             <figure data-big="10" data-suffix="×">
-              <template><h2><span class="b-mark" style="--c: #34d399">Ten times faster</span> inbox loading.</h2><p class="b-sub" style="margin: 0">502 inbox loads a second for 10 users at once, against 49 for Roundcube and 15 for Afterlogic.</p></template>
+              <template><h2>Ten times faster inbox loading.</h2><p class="b-sub" style="margin: 0">502 inbox loads a second for 10 users at once, against 49 for Roundcube and 15 for Afterlogic.</p></template>
               <figcaption>Inbox loads per second, 10 users at once <span>bigger is better</span></figcaption>
               <ul>
                 <li class="us" style="--v: 100%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>502 req/s</b></li>
@@ -291,7 +270,7 @@
               </ul>
             </figure>
             <figure data-big="73" data-suffix="×">
-              <template><h2><span class="b-mark" style="--c: #a78bfa">A 73rd of the disk space</span> Afterlogic takes.</h2><p class="b-sub" style="margin: 0">17.7 MB unpacked, where Afterlogic needs 1.3 GB with its database: no PHP, no web server and no database inside Golub.</p></template>
+              <template><h2>A 73rd of the disk space Afterlogic takes.</h2><p class="b-sub" style="margin: 0">17.7 MB unpacked, where Afterlogic needs 1.3 GB with its database: no PHP, no web server and no database inside Golub.</p></template>
               <figcaption>Size on disk, unpacked <span>smaller is better</span></figcaption>
               <ul>
                 <li class="us" style="--v: 1.4%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>17.7 MB</b></li>
@@ -301,7 +280,7 @@
               </ul>
             </figure>
             <figure data-big="1" data-suffix="">
-              <template><h2><span class="b-mark" style="--c: #f97316">One IMAP connection</span> per user, kept open.</h2><p class="b-sub" style="margin: 0">Golub reuses each user's connection. The mail server sees 10 connections where the others open 2,000.</p></template>
+              <template><h2>One IMAP connection per user, kept open.</h2><p class="b-sub" style="margin: 0">Golub reuses each user's connection. The mail server sees 10 connections where the others open 2,000.</p></template>
               <figcaption>IMAP connections for 2,000 requests <span>smaller is better</span></figcaption>
               <ul>
                 <li class="us" style="--v: 0.5%"><span class="app"><img src="/favicon.svg" alt="" width="20" height="20" />Golub</span><span class="bar"></span><b>10</b></li>
