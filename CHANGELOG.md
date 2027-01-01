@@ -2,6 +2,16 @@
 
 What changed in each Golub release, for the people who use and run it. The website's changelog and the release notes on GitHub are made from this file.
 
+## 0.5.0 (2027-01-01)
+
+### New
+- A new look: a dark frame around the mailbox, search in the top bar and a new login page.
+- `GOLUB_BRAND_LOGO_DARK` sets a second logo for the menu and the dark theme. Without it your logo sits on a white plate there, so dark lettering stays readable.
+
+### Fixed
+- A quick click right after switching folders could open or delete the wrong message. The list now empties until the new folder is loaded.
+- Links follow your accent colour, and an accent too dark or too light for the theme is shown in a shade that can be read.
+
 ## 0.4.4 (2026-12-11)
 
 ### Fixed
