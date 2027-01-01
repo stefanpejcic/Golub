@@ -35,15 +35,17 @@ test('unread only and date range narrow the list', async ({ page }) => {
   const rows = page.getByTestId('message');
   await expect(rows).toHaveCount(6);
   await page.getByTestId('search-filters').click();
+  // servers search by arrival, and the fixtures arrive when the stack is seeded, whatever their Date header says
   await page.getByTestId('filter-since').fill('2026-04-01');
-  await page.getByTestId('filter-before').fill('2026-04-01');
-  await page.getByTestId('filter-apply').click();
-  await expect(rows).toHaveCount(6);
-  await page.getByTestId('search-filters').click();
-  await page.getByTestId('filter-since').fill('2026-04-02');
   await page.getByTestId('filter-before').fill('2026-04-30');
   await page.getByTestId('filter-apply').click();
   await expect(rows).toHaveCount(0);
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+  await page.getByTestId('search-filters').click();
+  await page.getByTestId('filter-since').fill(day(-1));
+  await page.getByTestId('filter-before').fill(day(1));
+  await page.getByTestId('filter-apply').click();
+  await expect(rows).toHaveCount(6);
   await page.getByTestId('search-filters').click();
   await page.getByTestId('filter-clear').click();
   await expect(rows).toHaveCount(6);
