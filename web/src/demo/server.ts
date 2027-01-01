@@ -123,7 +123,7 @@ export class DemoServer {
         this.reset();
         return none();
       case 'GET /api/brand':
-        return json(200, { name: 'Golub', accent: '', logo: false });
+        return json(200, { name: 'Golub', accent: '', logo: false, logoDark: false });
       case 'GET /api/session':
         return this.state.session ? json(200, this.sessionView()) : err(401, 'auth.required');
       case 'POST /api/login': {

@@ -218,6 +218,7 @@ All settings come from environment variables and are checked at startup; a wrong
 | `GOLUB_DEFAULT_THEME` | `system` | `system`, `light` or `dark`. |
 | `GOLUB_BRAND_NAME` | `Golub` | Shown in the tab title and on the login page. |
 | `GOLUB_BRAND_LOGO` | | Path to a `.png`, `.jpg`, `.svg` or `.webp` logo, up to 512 KB. |
+| `GOLUB_BRAND_LOGO_DARK` | | Logo for the menu and the dark theme; without it the logo gets a white plate there. |
 | `GOLUB_BRAND_ACCENT` | | Accent colour for buttons, like `#2563eb`. |
 | `GOLUB_LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 

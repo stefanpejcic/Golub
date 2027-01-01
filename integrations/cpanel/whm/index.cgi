@@ -64,6 +64,7 @@ my @groups = (
         [
             [ 'GOLUB_BRAND_NAME',   'Name',          'text', '', 'Golub when empty' ],
             [ 'GOLUB_BRAND_LOGO',   'Logo file',     'text', '', '.png, .jpg, .svg or .webp, up to 512 KB' ],
+            [ 'GOLUB_BRAND_LOGO_DARK', 'Logo on dark', 'text', '', 'Optional, for the menu and the dark theme' ],
             [ 'GOLUB_BRAND_ACCENT', 'Accent colour', 'text', '', 'Like #2563eb' ],
         ]
     ],

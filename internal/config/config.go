@@ -63,6 +63,9 @@ type Config struct {
 	BrandAccent    string
 	BrandLogo      []byte
 	BrandLogoType  string
+	// BrandLogoDark replaces the logo on dark surfaces
+	BrandLogoDark     []byte
+	BrandLogoDarkType string
 }
 
 // HTTPS reports whether Golub terminates TLS itself.
@@ -214,19 +217,10 @@ func Load(getenv func(string) string, lookup LookupFunc) (*Config, error) {
 			c.BrandAccent = strings.ToLower(v)
 		}
 	}
-	if path := get("GOLUB_BRAND_LOGO", ""); path != "" {
-		ct, ok := logoTypes[strings.ToLower(filepath.Ext(path))]
-		data, err := os.ReadFile(path)
-		switch {
-		case !ok:
-			bad("GOLUB_BRAND_LOGO", "must be a .png, .jpg, .svg or .webp file")
-		case err != nil:
-			bad("GOLUB_BRAND_LOGO", "%v", err)
-		case len(data) > maxLogo:
-			bad("GOLUB_BRAND_LOGO", "must be at most %d KB", maxLogo>>10)
-		default:
-			c.BrandLogo, c.BrandLogoType = data, ct
-		}
+	c.BrandLogo, c.BrandLogoType = loadLogo(get, bad, "GOLUB_BRAND_LOGO")
+	c.BrandLogoDark, c.BrandLogoDarkType = loadLogo(get, bad, "GOLUB_BRAND_LOGO_DARK")
+	if get("GOLUB_BRAND_LOGO_DARK", "") != "" && get("GOLUB_BRAND_LOGO", "") == "" {
+		bad("GOLUB_BRAND_LOGO", "required when GOLUB_BRAND_LOGO_DARK is set")
 	}
 
 	if len(errs) > 0 {
@@ -241,6 +235,29 @@ var (
 	accentRe  = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 	logoTypes = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp"}
 )
+
+// loadLogo reads the image the variable names, and its content type.
+func loadLogo(get func(string, string) string, bad func(string, string, ...any), name string) ([]byte, string) {
+	path := get(name, "")
+	if path == "" {
+		return nil, ""
+	}
+	ct, ok := logoTypes[strings.ToLower(filepath.Ext(path))]
+	if !ok {
+		bad(name, "must be a .png, .jpg, .svg or .webp file")
+		return nil, ""
+	}
+	data, err := os.ReadFile(path)
+	switch {
+	case err != nil:
+		bad(name, "%v", err)
+	case len(data) > maxLogo:
+		bad(name, "must be at most %d KB", maxLogo>>10)
+	default:
+		return data, ct
+	}
+	return nil, ""
+}
 
 func endpoint(get func(string, string) string, bad func(string, string, ...any), proto, host string, implicitPort, plainPort int) Endpoint {
 	e := Endpoint{Host: host, TLS: TLSMode(get("GOLUB_"+proto+"_TLS", string(TLSStartTLS)))}

@@ -30,29 +30,46 @@ type Options struct {
 	Static  fs.FS
 	HTTPS   bool
 
-	Codec          *auth.Codec
-	Mail           MailAuth
-	Pool           MailPool
-	Proxy          ImageProxy
-	SMTP           MailSender
-	Watcher        Watcher
-	BrandName      string
-	BrandAccent    string
-	BrandLogo      []byte
-	BrandLogoType  string
-	SSO            *auth.SSOVerifier
-	MasterUser     string
-	MasterPassword string
-	SessionTTL     time.Duration
-	DefaultLocale  string
-	DefaultTheme   string
-	TrustProxy     []netip.Prefix
+	Codec         *auth.Codec
+	Mail          MailAuth
+	Pool          MailPool
+	Proxy         ImageProxy
+	SMTP          MailSender
+	Watcher       Watcher
+	BrandName     string
+	BrandAccent   string
+	BrandLogo     []byte
+	BrandLogoType string
+	// BrandLogoDark replaces the logo on dark surfaces
+	BrandLogoDark     []byte
+	BrandLogoDarkType string
+	SSO               *auth.SSOVerifier
+	MasterUser        string
+	MasterPassword    string
+	SessionTTL        time.Duration
+	DefaultLocale     string
+	DefaultTheme      string
+	TrustProxy        []netip.Prefix
 	// EmbedSecret turns on embedded mode, for a panel that serves Golub under its own session.
 	EmbedSecret string
 }
 
 const appCSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
 	"frame-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+
+func serveLogo(data []byte, contentType string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if len(data) == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		h := w.Header()
+		h.Set("Content-Type", contentType)
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+		h.Set("Cache-Control", "public, max-age=3600")
+		_, _ = w.Write(data) //nolint:gosec // admin-supplied file, served with a sandbox CSP and shown only through <img>
+	}
+}
 
 // New returns the root handler.
 func New(o Options) http.Handler {
@@ -63,19 +80,10 @@ func New(o Options) http.Handler {
 	}
 	mux.HandleFunc("GET /api/brand", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=300")
-		writeJSON(w, http.StatusOK, map[string]any{"name": brandName, "accent": o.BrandAccent, "logo": len(o.BrandLogo) > 0})
+		writeJSON(w, http.StatusOK, map[string]any{"name": brandName, "accent": o.BrandAccent, "logo": len(o.BrandLogo) > 0, "logoDark": len(o.BrandLogoDark) > 0})
 	})
-	mux.HandleFunc("GET /brand/logo", func(w http.ResponseWriter, r *http.Request) {
-		if len(o.BrandLogo) == 0 {
-			http.NotFound(w, r)
-			return
-		}
-		h := w.Header()
-		h.Set("Content-Type", o.BrandLogoType)
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
-		h.Set("Cache-Control", "public, max-age=3600")
-		_, _ = w.Write(o.BrandLogo) //nolint:gosec // admin-supplied file, served with a sandbox CSP and shown only through <img>
-	})
+	mux.HandleFunc("GET /brand/logo", serveLogo(o.BrandLogo, o.BrandLogoType))
+	mux.HandleFunc("GET /brand/logo-dark", serveLogo(o.BrandLogoDark, o.BrandLogoDarkType))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": o.Version})

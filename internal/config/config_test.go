@@ -187,11 +187,11 @@ func TestBranding(t *testing.T) {
 	if err := os.WriteFile(logo, []byte(`<svg xmlns="http://www.w3.org/2000/svg"/>`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	c, err := Load(env(with("GOLUB_BRAND_NAME", "Host Mail", "GOLUB_BRAND_ACCENT", "#FF6600", "GOLUB_BRAND_LOGO", logo)), publicLookup)
+	c, err := Load(env(with("GOLUB_BRAND_NAME", "Host Mail", "GOLUB_BRAND_ACCENT", "#FF6600", "GOLUB_BRAND_LOGO", logo, "GOLUB_BRAND_LOGO_DARK", logo)), publicLookup)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.BrandName != "Host Mail" || c.BrandAccent != "#ff6600" || c.BrandLogoType != "image/svg+xml" || len(c.BrandLogo) == 0 {
+	if c.BrandName != "Host Mail" || c.BrandAccent != "#ff6600" || c.BrandLogoType != "image/svg+xml" || c.BrandLogoDarkType != "image/svg+xml" || len(c.BrandLogoDark) == 0 || len(c.BrandLogo) == 0 {
 		t.Fatalf("%+v", c)
 	}
 	d, _ := Load(env(base()), publicLookup)
@@ -209,6 +209,7 @@ func TestBranding(t *testing.T) {
 		"name long":    {"GOLUB_BRAND_NAME", strings.Repeat("x", 65)},
 		"logo missing": {"GOLUB_BRAND_LOGO", filepath.Join(dir, "nope.png")},
 		"logo big":     {"GOLUB_BRAND_LOGO", big},
+		"dark alone":   {"GOLUB_BRAND_LOGO_DARK", logo},
 		"logo type":    {"GOLUB_BRAND_LOGO", txt},
 	} {
 		t.Run(name, func(t *testing.T) {

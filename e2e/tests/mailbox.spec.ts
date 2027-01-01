@@ -95,6 +95,16 @@ test('unknown folder shows a translated error', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('This folder does not exist.');
 });
 
+test('the menu shows the dark logo when there is one', async ({ page }) => {
+  await page.route('**/api/brand', (r) => r.fulfill({ json: { name: 'Example Mail', accent: '#14213d', logo: true, logoDark: true } }));
+  await page.route(/\/brand\/logo(-dark)?$/, (r) =>
+    r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="16"/>' }),
+  );
+  await signIn(page);
+  await expect(page.getByTestId('sidebar-logo').locator('img[src$="/brand/logo-dark"]')).toBeVisible();
+  await expect(page.getByTestId('sidebar-logo').locator('img[src$="/brand/logo"]')).toBeHidden();
+});
+
 test('sidebar shows a logo only when the admin set one', async ({ page }) => {
   await signIn(page);
   await expect(page.getByTestId('sidebar')).toBeVisible();
@@ -105,7 +115,10 @@ test('sidebar shows a logo only when the admin set one', async ({ page }) => {
     r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="16"/>' }),
   );
   await page.reload();
-  await expect(page.getByTestId('sidebar-logo').locator('img')).toHaveAttribute('src', /\/brand\/logo$/);
+  const logo = page.getByTestId('sidebar-logo').locator('img');
+  await expect(logo).toHaveAttribute('src', /\/brand\/logo$/);
+  // the menu is dark, so a logo without a dark version gets a white plate
+  await expect(logo).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 test('rows of the last folder are gone while the next one loads', async ({ page }) => {

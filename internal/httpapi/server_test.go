@@ -129,23 +129,27 @@ func TestServerTiming(t *testing.T) {
 }
 
 func TestBrand(t *testing.T) {
-	h := New(Options{Static: testFS, BrandName: "Host Mail", BrandAccent: "#ff6600", BrandLogo: []byte("<svg/>"), BrandLogoType: "image/svg+xml"})
+	h := New(Options{Static: testFS, BrandName: "Host Mail", BrandAccent: "#ff6600", BrandLogo: []byte("<svg/>"), BrandLogoType: "image/svg+xml", BrandLogoDark: []byte("<svg id='d'/>"), BrandLogoDarkType: "image/svg+xml"})
 	rec := do(h, http.MethodGet, "/api/brand")
 	var b struct {
 		Name, Accent string
 		Logo         bool
+		LogoDark     bool
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &b)
-	if rec.Code != 200 || b.Name != "Host Mail" || b.Accent != "#ff6600" || !b.Logo {
+	if rec.Code != 200 || b.Name != "Host Mail" || b.Accent != "#ff6600" || !b.Logo || !b.LogoDark {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 	rec = do(h, http.MethodGet, "/brand/logo")
 	if rec.Code != 200 || rec.Header().Get("Content-Type") != "image/svg+xml" || !strings.Contains(rec.Header().Get("Content-Security-Policy"), "sandbox") {
 		t.Fatalf("%d %v", rec.Code, rec.Header())
 	}
+	if rec = do(h, http.MethodGet, "/brand/logo-dark"); rec.Code != 200 || rec.Body.String() != "<svg id='d'/>" {
+		t.Fatalf("dark logo: %d %s", rec.Code, rec.Body)
+	}
 	plain := New(Options{Static: testFS})
 	_ = json.Unmarshal(do(plain, http.MethodGet, "/api/brand").Body.Bytes(), &b)
-	if b.Name != "Golub" || b.Logo {
+	if b.Name != "Golub" || b.Logo || b.LogoDark {
 		t.Fatalf("default brand %+v", b)
 	}
 	if rec := do(plain, http.MethodGet, "/brand/logo"); rec.Code != 404 {
