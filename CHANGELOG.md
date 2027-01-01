@@ -2,6 +2,11 @@
 
 What changed in each Golub release, for the people who use and run it. The website's changelog and the release notes on GitHub are made from this file.
 
+## 0.5.1 (2027-01-01)
+
+### New
+- `GOLUB_BRAND_ICON` sets your own icon for the browser tab.
+
 ## 0.5.0 (2027-01-01)
 
 ### New

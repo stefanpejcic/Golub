@@ -83,6 +83,7 @@ The language is picked in this order: the SSO token, the user's own choice, the 
 | `GOLUB_BRAND_NAME` | `Golub` | Name in the browser tab and on the login page, up to 64 characters. |
 | `GOLUB_BRAND_LOGO` | | Path to a `.png`, `.jpg`, `.svg` or `.webp` file, up to 512 KB. |
 | `GOLUB_BRAND_LOGO_DARK` | | Logo for the menu and the dark theme, same formats. Without it the logo gets a white plate there. |
+| `GOLUB_BRAND_ICON` | | Icon in the browser tab, same formats and `.ico`. |
 | `GOLUB_BRAND_ACCENT` | | Accent colour as `#rrggbb`, for example `#2563eb`. |
 
 More in [Branding](Branding).

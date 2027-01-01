@@ -108,6 +108,8 @@ func run(ctx context.Context, getenv func(string) string, logOut io.Writer) erro
 		BrandLogoType:     cfg.BrandLogoType,
 		BrandLogoDark:     cfg.BrandLogoDark,
 		BrandLogoDarkType: cfg.BrandLogoDarkType,
+		BrandIcon:         cfg.BrandIcon,
+		BrandIconType:     cfg.BrandIconType,
 		MasterUser:        cfg.MasterUser,
 		MasterPassword:    cfg.MasterPassword,
 		SessionTTL:        cfg.SessionTTL,

@@ -66,6 +66,9 @@ type Config struct {
 	// BrandLogoDark replaces the logo on dark surfaces
 	BrandLogoDark     []byte
 	BrandLogoDarkType string
+	// BrandIcon is the icon in the browser tab
+	BrandIcon     []byte
+	BrandIconType string
 }
 
 // HTTPS reports whether Golub terminates TLS itself.
@@ -219,6 +222,7 @@ func Load(getenv func(string) string, lookup LookupFunc) (*Config, error) {
 	}
 	c.BrandLogo, c.BrandLogoType = loadLogo(get, bad, "GOLUB_BRAND_LOGO")
 	c.BrandLogoDark, c.BrandLogoDarkType = loadLogo(get, bad, "GOLUB_BRAND_LOGO_DARK")
+	c.BrandIcon, c.BrandIconType = loadLogo(get, bad, "GOLUB_BRAND_ICON")
 	if get("GOLUB_BRAND_LOGO_DARK", "") != "" && get("GOLUB_BRAND_LOGO", "") == "" {
 		bad("GOLUB_BRAND_LOGO", "required when GOLUB_BRAND_LOGO_DARK is set")
 	}
@@ -233,7 +237,7 @@ const maxLogo = 512 << 10
 
 var (
 	accentRe  = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-	logoTypes = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp"}
+	logoTypes = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon"}
 )
 
 // loadLogo reads the image the variable names, and its content type.
@@ -244,7 +248,7 @@ func loadLogo(get func(string, string) string, bad func(string, string, ...any),
 	}
 	ct, ok := logoTypes[strings.ToLower(filepath.Ext(path))]
 	if !ok {
-		bad(name, "must be a .png, .jpg, .svg or .webp file")
+		bad(name, "must be a .png, .jpg, .svg, .webp or .ico file")
 		return nil, ""
 	}
 	data, err := os.ReadFile(path)

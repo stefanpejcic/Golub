@@ -43,13 +43,16 @@ type Options struct {
 	// BrandLogoDark replaces the logo on dark surfaces
 	BrandLogoDark     []byte
 	BrandLogoDarkType string
-	SSO               *auth.SSOVerifier
-	MasterUser        string
-	MasterPassword    string
-	SessionTTL        time.Duration
-	DefaultLocale     string
-	DefaultTheme      string
-	TrustProxy        []netip.Prefix
+	// BrandIcon replaces the icon in the browser tab
+	BrandIcon      []byte
+	BrandIconType  string
+	SSO            *auth.SSOVerifier
+	MasterUser     string
+	MasterPassword string
+	SessionTTL     time.Duration
+	DefaultLocale  string
+	DefaultTheme   string
+	TrustProxy     []netip.Prefix
 	// EmbedSecret turns on embedded mode, for a panel that serves Golub under its own session.
 	EmbedSecret string
 }
@@ -84,6 +87,11 @@ func New(o Options) http.Handler {
 	})
 	mux.HandleFunc("GET /brand/logo", serveLogo(o.BrandLogo, o.BrandLogoType))
 	mux.HandleFunc("GET /brand/logo-dark", serveLogo(o.BrandLogoDark, o.BrandLogoDarkType))
+	// the tab icon has its address in the built page
+	if len(o.BrandIcon) > 0 {
+		mux.HandleFunc("GET /favicon.svg", serveLogo(o.BrandIcon, o.BrandIconType))
+		mux.HandleFunc("GET /favicon.ico", serveLogo(o.BrandIcon, o.BrandIconType))
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": o.Version})
