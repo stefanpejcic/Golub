@@ -1,20 +1,20 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Colours, radii and fonts come from the app's own tokens.css, so the site looks like Golub itself. */
+/* Colours, radii and fonts come from the app's own tokens.css and premium.css, so the site looks like Golub itself. */
 
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/fonts/inter-latin-wght-normal.woff2) format('woff2-variations');
+  src: url(/fonts/geist-latin-wght-normal.woff2) format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
+  src: url(/fonts/geist-latin-ext-wght-normal.woff2) format('woff2-variations');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -2305,7 +2305,7 @@ a.b-card {
 .b-end{
   overflow: clip;
   padding-block: 3.5rem;
-  background: #00384a;
+  background: var(--stage);
   color: #ffffff;
 }
 .b-end-inner{
@@ -2322,7 +2322,7 @@ a.b-card {
   color: #ffffff;
 }
 .b-end-title span{
-  color: #7fd8ee;
+  color: #34d399;
   white-space: nowrap;
 }
 /* the lead-in is smaller, so "a better webmail." fits on one line */
@@ -2339,12 +2339,12 @@ a.b-card {
   gap: 1.25rem;
 }
 .b-end-btn{
-  color: #00384a;
+  color: #0d0d0d;
   background: #ffffff;
   border-color: #ffffff;
 }
 .b-end-btn:hover{
-  background: #e6f7fb;
+  background: #e6e6e2;
 }
 .b-end-btn .icon{
   transition: transform 0.15s ease;

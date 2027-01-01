@@ -462,6 +462,7 @@ for (const [from, to] of [
   ['site/docs/images', 'docs/images'],
   ['assets', 'assets'],
   ['web/src/theme/tokens.css', 'tokens.css'],
+  ['web/src/theme/premium.css', 'premium.css'],
   ['web/public/favicon.svg', 'favicon.svg'],
   ['web/public/golub.svg', 'golub.svg'],
   ['site/og.png', 'og.png'],
@@ -470,10 +471,10 @@ for (const [from, to] of [
   cpSync(join(repo, from), join(out, to), { recursive: true });
 }
 
-const fonts = join(repo, 'web/node_modules/@fontsource-variable/inter/files');
+const fonts = join(repo, 'web/node_modules/@fontsource-variable/geist/files');
 if (!existsSync(fonts)) throw new Error('run npm ci in web first, the site uses the app font');
 mkdirSync(join(out, 'fonts'));
-for (const f of ['inter-latin-wght-normal.woff2', 'inter-latin-ext-wght-normal.woff2']) cpSync(join(fonts, f), join(out, 'fonts', f));
+for (const f of ['geist-latin-wght-normal.woff2', 'geist-latin-ext-wght-normal.woff2']) cpSync(join(fonts, f), join(out, 'fonts', f));
 
 // security.txt (RFC 9116) says where to report vulnerabilities; it expires a year after each build, so it never goes stale
 const securityTxt = [
