@@ -46,7 +46,8 @@ test('drag a message onto a folder moves it', async ({ page }) => {
   const show = async (name: string) => {
     await folder(name).click();
     await expect(page.getByTestId('folder-title')).toHaveText(name);
-    await expect(page.getByTestId('message').filter({ hasNotText: /Drag \d/ })).toHaveCount(0);
+    // the list is empty while the folder loads
+    await expect(page.locator('section.list')).toHaveAttribute('aria-busy', 'false');
   };
 
   // the two seeded messages may sit in either folder after earlier runs

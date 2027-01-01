@@ -107,3 +107,19 @@ test('sidebar shows a logo only when the admin set one', async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId('sidebar-logo').locator('img')).toHaveAttribute('src', /\/brand\/logo$/);
 });
+
+test('rows of the last folder are gone while the next one loads', async ({ page }) => {
+  await signIn(page);
+  await expect(page.getByTestId('message').first()).toBeVisible();
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route('**/api/messages?folder=Paging**', async (r) => {
+    await held;
+    await r.continue();
+  });
+  await page.locator('[data-testid=folder][data-folder=Paging]').click();
+  await expect(page.getByTestId('folder-title')).toHaveText('Paging');
+  await expect(page.getByTestId('message')).toHaveCount(0);
+  release();
+  await expect(page.getByTestId('message').first()).toBeVisible();
+});

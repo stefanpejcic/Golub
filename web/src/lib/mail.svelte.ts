@@ -123,6 +123,8 @@ const visible = $derived(
   state.threaded ? state.messages.filter((m) => !m.root || m.root === m.uid || state.expanded.includes(m.root)) : state.messages,
 );
 
+// the folder the rows in the list belong to
+let listed = '';
 let seq = 0;
 
 function fail(e: unknown): string {
@@ -337,6 +339,12 @@ export const mail = {
     }
     state.selected = [];
     state.anchor = null;
+    // rows of the last folder must not stay clickable here, their numbers belong to other messages in this one
+    if (folder !== listed) {
+      state.messages = [];
+      state.total = 0;
+    }
+    listed = folder;
     state.folder = folder;
     state.page = page;
     state.loading = true;
@@ -492,11 +500,13 @@ export const mail = {
   async refresh() {
     if (state.loading) return;
     const started = mutations;
+    const opened = seq;
     await this.loadFolders();
+    if (opened !== seq) return;
     const q = `folder=${encodeURIComponent(state.folder)}&page=${state.page}&size=${settings.value.pageSize}${searchParams()}${sortParams()}`;
     try {
       const res = await api<MessagePage>('GET', `/api/messages?${q}`);
-      if (started !== mutations) return;
+      if (started !== mutations || opened !== seq) return;
       state.total = res.total;
       state.messages = res.messages;
       state.threaded = !!res.threaded;
