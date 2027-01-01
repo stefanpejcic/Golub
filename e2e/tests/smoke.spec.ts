@@ -25,7 +25,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading')).toHaveText(titles[lang]);
 
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(bg).toBe(theme === 'dark' ? 'rgb(23, 23, 23)' : 'rgb(255, 255, 255)');
+      expect(bg).toBe(theme === 'dark' ? 'rgb(22, 22, 22)' : 'rgb(247, 247, 245)');
       expect(errors).toEqual([]);
     });
   }
